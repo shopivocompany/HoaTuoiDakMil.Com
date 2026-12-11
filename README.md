@@ -1,4 +1,4 @@
-# Website Hoa Tươi Dakmil (v1.0.1)
+# Website Hoa Tươi Dakmil (v1.0.2)
 
 Một website gộp chung 3 phần, chạy trên **ASP.NET Core 10 + SQL Server**:
 
@@ -14,8 +14,6 @@ Một website gộp chung 3 phần, chạy trên **ASP.NET Core 10 + SQL Server*
 source/
 ├─ HoaTuoi.Web/        web chính (trang khách + API + phục vụ /admin/)
 ├─ HoaTuoi.Admin/      mã nguồn trang quản trị (build ra HoaTuoi.Web/wwwroot/admin)
-├─ seed/               dữ liệu web cũ: old_data.json + ảnh upload/ (tự nạp lần chạy đầu)
-├─ tools/OldDataExporter/  công cụ xuất dữ liệu từ CSDL cũ ra seed/old_data.json
 └─ build.ps1           đóng gói bản chạy + file zip
 ```
 
@@ -29,26 +27,15 @@ Cần cài **.NET 10 SDK** và **Node.js 20+**. Mở PowerShell tại thư mục
 
 Kết quả: thư mục `..\build_public` và file `..\HoaTuoiDakMil-v<phiên bản>.zip`.
 
-## Đưa lên hosting Plesk (Windows)
+## Hosting đang chạy (Plesk Windows)
 
-1. **Hỏi nhà cung cấp hosting** đã cài *ASP.NET Core 10 Hosting Bundle* chưa (bắt buộc).
-2. Trong Plesk → **Databases** → tạo CSDL MSSQL **rỗng** và một tài khoản cho nó. Ghi lại: máy chủ, tên CSDL, tài khoản, mật khẩu.
-3. Plesk → **File Manager** → vào `httpdocs` → tải file zip lên → **Extract** (giải nén ngay trong `httpdocs`).
-4. Plesk → **ASP.NET Settings** (hoặc Dedicated IIS Application Pool): đặt *.NET CLR version* = **No Managed Code**.
-5. Mở `https://tên-miền/cai-dat` → nhập thông tin CSDL và mật khẩu Superadmin → **Lưu**.
-   Web tự khởi động lại, **tự tạo bảng** và **tự chuyển toàn bộ dữ liệu + ảnh web cũ** (176 sản phẩm, bài viết, trang...).
-6. Vào `https://tên-miền/admin/` → đăng nhập `superadmin` với mật khẩu vừa đặt → web bắt đổi mật khẩu ngay lần đầu.
-7. Vào **Cấu hình website**: kiểm tra tên web, địa chỉ, hotline, Zalo, Fanpage, mã Google Analytics (GA4).
+Web đã cài trên hosting và đã chuyển xong toàn bộ dữ liệu web cũ. Cấu hình riêng của máy chủ (chuỗi kết nối CSDL,
+khóa bí mật) nằm trong tệp `httpdocs/appsettings.Local.json`: tệp này **không** có trong bản build và **không đưa lên git**.
+Hãy giữ một bản sao an toàn của tệp này.
 
-### Bổ sung / đồng bộ dữ liệu từ web cũ
+Yêu cầu hosting: *ASP.NET Core 10 Hosting Bundle*; Application Pool đặt *.NET CLR version* = **No Managed Code**.
 
-Admin → **Chuyển dữ liệu web cũ** (chỉ Superadmin):
-1. Chọn nguồn **CSDL web cũ**, nhập máy chủ, tên CSDL, tài khoản, mật khẩu của CSDL web cũ (xem trong Plesk → Databases). Mật khẩu không được lưu lại.
-2. Bấm **Kiểm tra & so sánh** để xem web cũ có bao nhiêu, web mới đang thiếu bao nhiêu.
-3. Bấm **Chuyển dữ liệu**, chế độ **Bổ sung** (an toàn): thêm mục thiếu, điền các ô đang trống, không đè những gì đã sửa.
-4. Mục **Ảnh**: nhập địa chỉ web cũ rồi bấm **Tải ảnh còn thiếu**, web tự tải ảnh chưa có về.
-
-Chạy lại bao nhiêu lần cũng không bị trùng. Nên chạy thêm một lần ngay trước khi tắt web cũ để lấy phần mới đăng gần đây.
+Khi thiếu tệp cấu hình hoặc không kết nối được CSDL, web hiện thông báo lỗi (mã 503) thay vì trang web.
 
 ### Chạy thử trên tên miền tạm
 
@@ -58,22 +45,24 @@ chặn Google lập chỉ mục (noindex + robots.txt `Disallow: /`) và tắt G
 ### Chuyển sang tên miền chính thức
 
 1. Xóa web cũ trên hosting (nên tải về một bản sao lưu trước).
-2. Làm lại các bước 2–7 ở trên trên hosting chính (hoặc trỏ tên miền về hosting thử).
+2. Trỏ tên miền về hosting đang chạy web mới. Nếu phải dời sang hosting khác: sao lưu CSDL rồi khôi phục bên hosting mới,
+   chép cả thư mục `httpdocs` (gồm `upload/` và `appsettings.Local.json`), rồi sửa chuỗi kết nối trong tệp đó.
 3. Cài chứng chỉ SSL (Let's Encrypt trong Plesk), rồi bật **Bắt buộc HTTPS** trong *Cấu hình → SEO & Thống kê*.
 4. Link web cũ (`/kim-oanh/...aspx`, `/kieu-dang/...aspx`, `/y-nghia/...aspx`...) **tự chuyển 301** sang link mới.
 5. Vào Google Search Console → gửi `https://tên-miền/sitemap.xml`.
 
 ### Cập nhật phiên bản sau
 
-Giải nén bản zip mới **đè lên** `httpdocs`. Ảnh đã tải lên (`upload/`), nhật ký (`logs/`) và cấu hình riêng
-(`appsettings.Local.json`) không bị xóa. Dữ liệu web cũ chỉ được nạp khi CSDL **chưa có sản phẩm nào**.
+Giải nén bản zip mới **đè lên** `httpdocs`. Bản zip không chứa ảnh, nhật ký hay cấu hình riêng nên ảnh đã tải lên
+(`upload/`), nhật ký (`logs/`) và `appsettings.Local.json` được giữ nguyên.
 
 ## Phát triển trên máy
 
 ```powershell
 cd HoaTuoi.Web; dotnet run --urls http://127.0.0.1:5280
 ```
-Lần đầu mở http://127.0.0.1:5280/cai-dat để khai báo CSDL (LocalDB cũng được).
+Cần tệp `HoaTuoi.Web/appsettings.Local.json` có `ConnectionStrings:DefaultConnection` và `Jwt:Secret` (≥ 32 ký tự).
+CSDL rỗng thì web tự tạo bảng và tài khoản `superadmin` (mật khẩu đầu lấy từ `Setup:SuperAdminPassword`).
 
 Sửa giao diện quản trị (tự tải lại khi sửa code, gọi API sang cổng 5280):
 ```powershell

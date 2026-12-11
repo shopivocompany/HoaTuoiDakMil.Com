@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>HoaTuoi.Web</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <!-- Dữ liệu sinh ra lúc chạy (ảnh tải lên, nhật ký, khóa): KHÔNG đưa vào bản build,
          nhờ vậy giải nén bản mới đè lên hosting không xóa ảnh đã tải lên. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);upload/**;logs/**;keys/**;seed/**</DefaultItemExcludes>

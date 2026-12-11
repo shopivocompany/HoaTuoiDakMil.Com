@@ -18,7 +18,7 @@ System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalizat
 var builder = WebApplication.CreateBuilder(args);
 
 // Cấu hình riêng của máy chủ (chuỗi kết nối, khóa bí mật) nằm ở appsettings.Local.json:
-// - do trang /cai-dat tự tạo lần đầu chạy, KHÔNG nằm trong bản build -> giải nén bản mới không bị ghi đè.
+// KHÔNG nằm trong bản build -> giải nén bản mới không bị ghi đè.
 string localSettings = Path.Combine(builder.Environment.ContentRootPath, "appsettings.Local.json");
 builder.Configuration.AddJsonFile(localSettings, optional: true, reloadOnChange: false);
 
@@ -37,13 +37,10 @@ builder.Services.AddSingleton<SettingsService>();
 builder.Services.AddScoped<DbInitializer>();
 builder.Services.AddScoped<MediaService>();
 builder.Services.AddScoped<SiteService>();
-builder.Services.AddScoped<OldSiteSync>();
-// Tải ảnh còn thiếu từ web cũ (Admin → Chuyển dữ liệu web cũ)
-builder.Services.AddHttpClient("oldsite", c => { c.Timeout = TimeSpan.FromSeconds(30); c.DefaultRequestHeaders.UserAgent.ParseAdd("HoaTuoiWeb-Migrate/1.0"); });
 
 // ---- Đăng nhập quản trị bằng JWT ----
 string jwtSecret = builder.Configuration["Jwt:Secret"] ?? "";
-if (jwtSecret.Length < 32) jwtSecret = new string('x', 64);   // chưa cài đặt: khóa tạm (không đăng nhập được vì chưa có CSDL)
+if (jwtSecret.Length < 32) jwtSecret = new string('x', 64);   // chưa cấu hình: khóa tạm (web báo lỗi cấu hình, không đăng nhập được)
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
     o.TokenValidationParameters = new TokenValidationParameters
@@ -94,7 +91,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => 
 
 var app = builder.Build();
 
-// ---- Lần đầu chạy: tạo bảng + nạp dữ liệu (chỉ khi đã cài đặt chuỗi kết nối) ----
+// ---- Khởi động: kiểm tra/bổ sung bảng và dữ liệu cố định (quyền, Superadmin, trang hệ thống) ----
 if (configured)
 {
     try
@@ -113,13 +110,16 @@ app.UseMiddleware<RequestIdMiddleware>();
 app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseResponseCompression();
 
-// ---- Chưa cài đặt: mọi trang chuyển về /cai-dat ----
+// ---- Thiếu cấu hình CSDL hoặc không kết nối được: báo lỗi rõ ràng ----
 app.Use(async (ctx, next) =>
 {
-    if ((!SetupService.IsConfigured(app.Configuration) || SetupService.StartupError != null) && !ctx.Request.Path.StartsWithSegments("/cai-dat")
-        && !ctx.Request.Path.StartsWithSegments("/css") && !ctx.Request.Path.StartsWithSegments("/img"))
+    if (!SetupService.IsConfigured(app.Configuration) || SetupService.StartupError != null)
     {
-        ctx.Response.Redirect("/cai-dat");
+        ctx.Response.StatusCode = 503;
+        ctx.Response.ContentType = "text/plain; charset=utf-8";
+        await ctx.Response.WriteAsync(!SetupService.IsConfigured(app.Configuration)
+            ? "Website chưa có cấu hình CSDL (thiếu tệp appsettings.Local.json). Xem README."
+            : "Website tạm thời không kết nối được CSDL. Vui lòng thử lại sau.");
         return;
     }
     await next();

@@ -9,9 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace HoaTuoi.Web.Services
 {
     /// <summary>
-    /// Trang cài đặt lần đầu (/cai-dat): nhập thông tin CSDL tạo trên Plesk -> web tự ghi appsettings.Local.json
-    /// (kèm khóa bí mật ngẫu nhiên), khởi động lại, tự tạo bảng và nạp dữ liệu web cũ.
-    /// Sau khi cài xong, trang này tự khóa.
+    /// Trạng thái cấu hình: chuỗi kết nối + khóa bí mật nằm trong appsettings.Local.json trên máy chủ
+    /// (không nằm trong bản build nên cập nhật không bị ghi đè).
     /// </summary>
     public static class SetupService
     {
@@ -19,36 +18,6 @@ namespace HoaTuoi.Web.Services
 
         public static bool IsConfigured(IConfiguration cfg) =>
             !string.IsNullOrWhiteSpace(cfg.GetConnectionString("DefaultConnection")) && (cfg["Jwt:Secret"]?.Length ?? 0) >= 32;
-
-        public static string BuildConnectionString(string server, string database, string user, string password) =>
-            new SqlConnectionStringBuilder
-            {
-                DataSource = server.Trim(), InitialCatalog = database.Trim(), UserID = user.Trim(), Password = password,
-                TrustServerCertificate = true, MultipleActiveResultSets = false, ConnectTimeout = 15
-            }.ConnectionString;
-
-        public static async Task<string?> TestAsync(string cs)
-        {
-            try
-            {
-                await using var cn = new SqlConnection(cs);
-                await cn.OpenAsync();
-                return null;
-            }
-            catch (Exception ex) { return ex.Message; }
-        }
-
-        public static async Task WriteLocalSettingsAsync(string contentRoot, string connectionString, string superAdminPassword)
-        {
-            var obj = new
-            {
-                ConnectionStrings = new { DefaultConnection = connectionString },
-                Jwt = new { Secret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)) },
-                Setup = new { SuperAdminPassword = superAdminPassword }
-            };
-            await File.WriteAllTextAsync(Path.Combine(contentRoot, "appsettings.Local.json"),
-                JsonSerializer.Serialize(obj, new JsonSerializerOptions { WriteIndented = true }));
-        }
     }
 
     /// <summary>Dữ liệu dùng chung cho trang công khai: menu, danh mục, người hỗ trợ, link chuẩn.</summary>
@@ -103,7 +72,7 @@ namespace HoaTuoi.Web.Services
         public static string CanonicalRedirect(HttpContext ctx, SettingsService s)
         {
             var req = ctx.Request;
-            if (req.Path.StartsWithSegments("/api") || req.Path.StartsWithSegments("/cai-dat") || req.Path.StartsWithSegments("/health")) return "";
+            if (req.Path.StartsWithSegments("/api") || req.Path.StartsWithSegments("/health")) return "";
             string u = s.Get(SettingKeys.SiteUrl).Trim();
             string host = req.Host.Host.ToLowerInvariant();
             string scheme = req.Scheme;

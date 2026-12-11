@@ -23,7 +23,7 @@ namespace HoaTuoi.Web.Controllers
             if (!_site.IsOfficialHost(Request))
                 sb.Append("Disallow: /\n");   // tên miền tạm: chặn toàn bộ
             else
-                sb.Append("Disallow: /admin/\nDisallow: /api/\nDisallow: /tim-kiem\nDisallow: /cai-dat\n\nSitemap: ").Append(_site.Absolute(Request, "/sitemap.xml")).Append('\n');
+                sb.Append("Disallow: /admin/\nDisallow: /api/\nDisallow: /tim-kiem\n\nSitemap: ").Append(_site.Absolute(Request, "/sitemap.xml")).Append('\n');
             return Content(sb.ToString(), "text/plain", Encoding.UTF8);
         }
 

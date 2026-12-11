@@ -6,7 +6,7 @@
 #   ..\HoaTuoiDakMil-v<phiên bản>.zip   nén nội dung build_public
 # Cần cài: .NET 10 SDK, Node.js 20+
 # =====================================================================
-param([string]$Version = "1.0.1")
+param([string]$Version = "1.0.2")
 $ErrorActionPreference = "Stop"
 $src    = $PSScriptRoot
 $root   = Split-Path $src -Parent
@@ -25,10 +25,7 @@ if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 dotnet publish (Join-Path $src "HoaTuoi.Web\HoaTuoi.Web.csproj") -c Release -r win-x64 --self-contained false -o $out -p:Version=$Version --nologo
 if ($LASTEXITCODE) { throw "dotnet publish loi" }
 
-Write-Host "3/4 Chep du lieu web cu (de tu nap lan chay dau)..." -ForegroundColor Cyan
-New-Item -ItemType Directory -Force (Join-Path $out "seed") | Out-Null
-Copy-Item (Join-Path $src "seed\old_data.json") (Join-Path $out "seed\old_data.json")
-Copy-Item (Join-Path $src "seed\upload") $out -Recurse -Force   # -> build_public\upload\...
+Write-Host "3/4 Don dep ban build..." -ForegroundColor Cyan
 New-Item -ItemType Directory -Force (Join-Path $out "logs") | Out-Null
 # Chắc chắn không lọt cấu hình riêng của máy build
 Remove-Item (Join-Path $out "appsettings.Local.json") -ErrorAction SilentlyContinue
