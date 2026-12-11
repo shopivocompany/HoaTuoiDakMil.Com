@@ -67,13 +67,31 @@ button { font: inherit; cursor: pointer; }
     .hotline { display: none; }
     .menu-btn { display: flex; margin-left: auto; }
     .search { order: 3; flex-basis: 100%; max-width: none; }
-    .nav { display: none; }
-    .nav.open { display: block; }
-    .nav-in { flex-direction: column; padding: 0 0 8px; }
+    /* Menu điện thoại: khung trượt từ phải, cuộn riêng (không phụ thuộc cuộn trang) */
+    .nav { position: fixed; top: 0; right: 0; bottom: 0; width: min(86vw, 340px); background: #fff; z-index: 80; border: 0;
+           overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+           transform: translateX(100%); visibility: hidden; transition: transform .25s ease, visibility .25s; box-shadow: -6px 0 24px rgba(0,0,0,.18);
+           padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .nav.open { transform: none; visibility: visible; }
+    .nav-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 12px 16px; border-bottom: 1px solid var(--line);
+                position: sticky; top: 0; background: #fff; z-index: 1; font-weight: 700; color: var(--primary); }
+    .nav-close { background: none; border: 0; font-size: 28px; line-height: 1; padding: 4px 10px; color: var(--text); }
+    .nav-in { flex-direction: column; padding: 0; gap: 0; }
     .nav a { border-bottom: 1px solid var(--line); }
-    .dropdown-menu { position: static; display: block; box-shadow: none; padding: 0 0 0 16px; }
-    .dropdown-menu a { font-size: 14px; padding: 7px 14px; }
+    .dropdown { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+    .dropdown > a { flex: 1; border-bottom: 0; }
+    .dd-toggle { background: none; border: 0; border-left: 1px solid var(--line); width: 52px; font-size: 18px; color: var(--muted); }
+    .dropdown.open .dd-toggle { transform: rotate(180deg); border-left: 0; border-right: 1px solid var(--line); }
+    .dropdown-menu, .dropdown:hover .dropdown-menu, .dropdown:focus-within .dropdown-menu { display: none; position: static; box-shadow: none; padding: 0 0 6px 16px; flex-basis: 100%; min-width: 0; border-radius: 0; z-index: auto; }
+    .dropdown.open .dropdown-menu { display: block; }
+    .dropdown-menu a { font-size: 14px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+    .dropdown-menu a:last-child { border-bottom: 0; }
+    .nav-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 75; }
+    body.menu-open { overflow: hidden; }
+    body.menu-open .site-header { z-index: 90; }
 }
+.nav-head, .dd-toggle { display: none; }
+@media (max-width: 899px) { .nav-head { display: flex; } .dd-toggle { display: block; } }
 
 .breadcrumb { font-size: 14px; color: var(--muted); padding-top: 14px; padding-bottom: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
 .breadcrumb a { color: var(--muted); }

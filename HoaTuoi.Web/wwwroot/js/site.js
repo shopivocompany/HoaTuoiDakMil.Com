@@ -27,7 +27,29 @@
 
     // Menu điện thoại
     var mb = $('[data-toggle-menu]');
-    if (mb) mb.addEventListener('click', function () { $('#nav').classList.toggle('open'); });
+    var nav = $('#nav'), backdrop = null;
+    function setMenu(open) {
+        if (!nav) return;
+        nav.classList.toggle('open', open);
+        document.body.classList.toggle('menu-open', open);
+        if (mb) mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && !backdrop) {
+            backdrop = document.createElement('div'); backdrop.className = 'nav-backdrop';
+            backdrop.addEventListener('click', function () { setMenu(false); });
+            nav.parentNode.insertBefore(backdrop, nav);   // cùng lớp với đầu trang (đầu trang ghim có lớp chồng riêng)
+        } else if (!open && backdrop) { backdrop.remove(); backdrop = null; }
+    }
+    if (mb) mb.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
+    $$('[data-close-menu]').forEach(function (b) { b.addEventListener('click', function () { setMenu(false); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+    // Mục có menu con (Kiểu dáng, Màu sắc): nút mũi tên để mở/đóng danh sách con trên điện thoại
+    $$('#nav .dropdown').forEach(function (d) {
+        var t = document.createElement('button');
+        t.type = 'button'; t.className = 'dd-toggle'; t.setAttribute('aria-label', 'Mở danh sách con'); t.innerHTML = '&#9662;';
+        t.addEventListener('click', function () { d.classList.toggle('open'); });
+        d.insertBefore(t, d.querySelector('.dropdown-menu'));
+        if (d.querySelector('a.active')) d.classList.add('open');
+    });
     var fb = $('[data-toggle-filters]');
     if (fb) fb.addEventListener('click', function () { $('#filters').classList.toggle('open'); });
 

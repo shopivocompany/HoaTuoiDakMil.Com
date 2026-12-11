@@ -102,11 +102,12 @@
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z"/></svg>
                 <span><small>Hotline đặt hoa</small><strong>@hotline</strong></span>
             </a>
-            <button class="menu-btn" type="button" aria-label="Mở menu" data-toggle-menu>
+            <button class="menu-btn" type="button" aria-label="Mở menu" aria-controls="nav" aria-expanded="false" data-toggle-menu>
                 <span></span><span></span><span></span>
             </button>
         </div>
-        <nav class="nav" id="nav">
+        <nav class="nav" id="nav" aria-label="Menu">
+            <div class="nav-head"><span>Menu</span><button type="button" class="nav-close" aria-label="Đóng menu" data-close-menu>&times;</button></div>
             <div class="container nav-in">
                 <a href="/" class="@(menu == "home" ? "active" : "")">Trang chủ</a>
                 @foreach (var p in pages.Where(p => p.ShowInMenu && p.Slug == "gioi-thieu")) { <a href="/@p.Slug" class="@(menu == p.Slug ? "active" : "")">@S.Tokens(p.Title)</a> }
