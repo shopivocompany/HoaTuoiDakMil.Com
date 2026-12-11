@@ -106,6 +106,24 @@
 
     $$('[data-track]').forEach(function (a) { a.addEventListener('click', function () { track(a.getAttribute('data-track')); }); });
 
+    // Số điện thoại: điện thoại di động bấm là GỌI; máy tính không gọi được nên bấm là SAO CHÉP số
+    // (khách dán sang Zalo PC / điện thoại). Áp dụng cho mọi link tel: kể cả nút nổi và hộp chọn người hỗ trợ.
+    var canCall = /Android|iPhone|iPod|Windows Phone|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent)
+        || (window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820);
+    function prettyPhone(d) { return d.length === 10 ? d.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3') : d; }
+    if (!canCall) {
+        document.documentElement.classList.add('no-call');
+        $$('a[href^="tel:"]').forEach(function (a) { a.title = 'Bấm để sao chép số điện thoại'; });
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+            if (!a) return;
+            e.preventDefault();
+            var digits = a.getAttribute('href').slice(4).replace(/[^0-9+]/g, '');
+            var num = prettyPhone(digits);
+            copy(num, function () { toast('Đã sao chép số ' + num + ' — dán vào Zalo hoặc điện thoại để liên hệ'); });
+        });
+    }
+
     // Khung Fanpage: chỉ tải khi cuộn tới (không làm chậm trang)
     var fbBox = $('[data-fb-page]');
     if (fbBox && 'IntersectionObserver' in window) {

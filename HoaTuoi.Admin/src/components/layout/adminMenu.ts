@@ -1,6 +1,6 @@
 // Menu trái của trang quản trị. perm = mã quyền cần có, sad = chỉ Superadmin thấy.
 import {
-  LayoutDashboard, Flower2, Tags, BookOpen, FileText, Images, Phone, Settings, Search, Users, ShieldCheck, ScrollText,
+  DatabaseZap, LayoutDashboard, Flower2, Tags, BookOpen, FileText, Images, Phone, Settings, Search, Users, ShieldCheck, ScrollText,
 } from 'lucide-vue-next'
 
 export interface SubItem { name: string; path: string; perm?: string; sad?: boolean }
@@ -41,6 +41,7 @@ export const menuGroups: MenuGroup[] = [
       { icon: Users, name: 'Tài khoản quản trị', path: '/admins', sad: true },
       { icon: ShieldCheck, name: 'Vai trò & quyền', path: '/roles', sad: true },
       { icon: ScrollText, name: 'Nhật ký', path: '/logs', perm: 'LOG_VIEW' },
+      { icon: DatabaseZap, name: 'Chuyển dữ liệu web cũ', path: '/migrate', sad: true },
     ],
   },
 ]

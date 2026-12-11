@@ -71,8 +71,8 @@ namespace HoaTuoi.Web.Controllers
             var admin = await _db.Admins.FindAsync(User.GetAdminId());
             if (admin == null) return Unauthorized();
             if (!SecurityHelper.VerifyPassword(req.OldPassword, admin.PasswordHash))
-                return BadRequest(ApiResponse<object>.Fail("Mật khẩu hiện tại không đúng."));
-            if (req.NewPassword == req.OldPassword) return BadRequest(ApiResponse<object>.Fail("Mật khẩu mới phải khác mật khẩu cũ."));
+                throw new BusinessException(400, "Mật khẩu hiện tại không đúng.") { Field = "oldPassword" };
+            if (req.NewPassword == req.OldPassword) throw new BusinessException(400, "Mật khẩu mới phải khác mật khẩu cũ.") { Field = "newPassword" };
             admin.PasswordHash = SecurityHelper.HashPassword(req.NewPassword);
             admin.MustChangePassword = false;
             admin.TokenVersion++;   // đăng xuất mọi thiết bị khác
@@ -150,8 +150,8 @@ namespace HoaTuoi.Web.Controllers
         public async Task<IActionResult> Create(AdminSaveRequest req)
         {
             await ValidateRole(req.RoleId);
-            if (string.IsNullOrEmpty(req.Password) || req.Password.Length < 8) return BadRequest(ApiResponse<object>.Fail("Mật khẩu tối thiểu 8 ký tự."));
-            if (await _db.Admins.AnyAsync(a => a.Username == req.Username)) return Conflict(ApiResponse<object>.Fail("Tên đăng nhập đã có."));
+            if (string.IsNullOrEmpty(req.Password) || req.Password.Length < 8) throw new BusinessException(400, "Mật khẩu tối thiểu 8 ký tự.") { Field = "password" };
+            if (await _db.Admins.AnyAsync(a => a.Username == req.Username)) throw new BusinessException(409, "Tên đăng nhập đã có.") { Field = "username" };
             var a = new Admin
             {
                 Username = req.Username.Trim(), FullName = req.FullName.Trim(), Email = req.Email?.Trim(), Phone = req.Phone?.Trim(),
@@ -176,7 +176,7 @@ namespace HoaTuoi.Web.Controllers
             {
                 await ValidateRole(req.RoleId);
                 if (a.Username != req.Username.Trim() && await _db.Admins.AnyAsync(x => x.Username == req.Username.Trim()))
-                    return Conflict(ApiResponse<object>.Fail("Tên đăng nhập đã có."));
+                    throw new BusinessException(409, "Tên đăng nhập đã có.") { Field = "username" };
                 bool roleOrLock = a.RoleId != req.RoleId || a.IsActive != req.IsActive;
                 a.Username = req.Username.Trim(); a.FullName = req.FullName.Trim(); a.Email = req.Email?.Trim(); a.Phone = req.Phone?.Trim();
                 a.RoleId = req.RoleId; a.IsActive = req.IsActive;
@@ -184,7 +184,7 @@ namespace HoaTuoi.Web.Controllers
             }
             if (!string.IsNullOrEmpty(req.Password))
             {
-                if (req.Password.Length < 8) return BadRequest(ApiResponse<object>.Fail("Mật khẩu tối thiểu 8 ký tự."));
+                if (req.Password.Length < 8) throw new BusinessException(400, "Mật khẩu tối thiểu 8 ký tự.") { Field = "password" };
                 a.PasswordHash = SecurityHelper.HashPassword(req.Password);
                 a.MustChangePassword = a.AdminId != User.GetAdminId();
                 a.TokenVersion++;
@@ -207,8 +207,8 @@ namespace HoaTuoi.Web.Controllers
 
         private async Task ValidateRole(int roleId)
         {
-            if (roleId == AppConstants.SuperAdminRoleId) throw new BusinessException(400, "Chỉ có 1 Superadmin. Hãy chọn vai trò khác.");
-            if (!await _db.Roles.AnyAsync(r => r.RoleId == roleId && !r.IsDeleted)) throw new BusinessException(400, "Vai trò không tồn tại.");
+            if (roleId == AppConstants.SuperAdminRoleId) throw new BusinessException(400, "Chỉ có 1 Superadmin. Hãy chọn vai trò khác.") { Field = "roleId" };
+            if (!await _db.Roles.AnyAsync(r => r.RoleId == roleId && !r.IsDeleted)) throw new BusinessException(400, "Vai trò không tồn tại.") { Field = "roleId" };
         }
     }
 

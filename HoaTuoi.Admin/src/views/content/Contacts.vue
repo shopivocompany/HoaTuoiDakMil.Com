@@ -24,14 +24,14 @@
     </div>
     <Modal v-model="open" :title="m?.contactId ? 'Sửa người hỗ trợ' : 'Thêm người hỗ trợ'">
       <div v-if="m" class="grid gap-4 sm:grid-cols-2">
-        <div><label class="label">Tên *</label><input v-model="m.name" class="input" placeholder="vd Kim Oanh" /></div>
-        <div><label class="label">Chức danh</label><input v-model="m.title" class="input" placeholder="vd Chủ shop / Tư vấn" /></div>
-        <div><label class="label">Số điện thoại (nút Gọi)</label><input v-model="m.phone" class="input" inputmode="tel" /></div>
-        <div><label class="label">Số Zalo</label><input v-model="m.zaloPhone" class="input" inputmode="tel" placeholder="để trống = dùng số điện thoại" /></div>
-        <div><label class="label">Thứ tự</label><input v-model.number="m.sortOrder" type="number" class="input" /></div>
+        <div><label class="label">Tên *</label><input data-field="name" v-model="m.name" class="input" placeholder="vd Kim Oanh" /></div>
+        <div><label class="label">Chức danh</label><input data-field="title" v-model="m.title" class="input" placeholder="vd Chủ shop / Tư vấn" /></div>
+        <div><label class="label">Số điện thoại (nút Gọi)</label><input data-field="phone" v-model="m.phone" class="input" inputmode="tel" /></div>
+        <div><label class="label">Số Zalo</label><input data-field="zaloPhone" v-model="m.zaloPhone" class="input" inputmode="tel" placeholder="để trống = dùng số điện thoại" /></div>
+        <div><label class="label">Thứ tự</label><input data-field="sortOrder" v-model.number="m.sortOrder" type="number" class="input" /></div>
         <div class="flex flex-col justify-end gap-2">
-          <Toggle v-model="m.showInFloating" label="Dùng cho nút nổi Zalo/Gọi" />
-          <Toggle v-model="m.isActive" label="Hiện trên web" />
+          <Toggle data-field="showInFloating" v-model="m.showInFloating" label="Dùng cho nút nổi Zalo/Gọi" />
+          <Toggle data-field="isActive" v-model="m.isActive" label="Hiện trên web" />
         </div>
       </div>
       <template #footer>

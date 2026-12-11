@@ -10,17 +10,17 @@
       <div v-for="s in shown" :key="s.key">
         <label class="label">{{ s.label }} <span v-if="s.sadOnly" class="badge badge-gray ms-1">Superadmin</span></label>
         <template v-if="s.type === 'bool'">
-          <Toggle :model-value="vals[s.key] === 'true'" :disabled="!s.canEdit" @update:model-value="(v: boolean) => (vals[s.key] = v ? 'true' : 'false')" :label="vals[s.key] === 'true' ? 'Bật' : 'Tắt'" />
+          <Toggle :data-field="s.key" :model-value="vals[s.key] === 'true'" :disabled="!s.canEdit" @update:model-value="(v: boolean) => (vals[s.key] = v ? 'true' : 'false')" :label="vals[s.key] === 'true' ? 'Bật' : 'Tắt'" />
         </template>
-        <ImagePicker v-else-if="s.type === 'image'" v-model="vals[s.key]" folder="chung" box-class="h-20 w-20" />
+        <ImagePicker v-else-if="s.type === 'image'" :data-field="s.key" v-model="vals[s.key]" folder="chung" box-class="h-20 w-20" />
         <div v-else-if="s.type === 'color'" class="flex items-center gap-2">
-          <input type="color" v-model="vals[s.key]" class="h-10 w-14 cursor-pointer rounded border border-gray-300" :disabled="!s.canEdit" />
-          <input v-model="vals[s.key]" class="input w-32" :disabled="!s.canEdit" />
+          <input type="color" :data-field="s.key" v-model="vals[s.key]" class="h-10 w-14 cursor-pointer rounded border border-gray-300" :disabled="!s.canEdit" />
+          <input :data-field="s.key" v-model="vals[s.key]" class="input w-32" :disabled="!s.canEdit" />
         </div>
-        <RichEditor v-else-if="s.type === 'html'" v-model="vals[s.key]" folder="chung" :height="300" />
-        <textarea v-else-if="s.type === 'textarea' || s.type === 'code'" v-model="vals[s.key]" :rows="s.type === 'code' ? 6 : 3"
+        <RichEditor v-else-if="s.type === 'html'" :data-field="s.key" v-model="vals[s.key]" folder="chung" :height="300" />
+        <textarea v-else-if="s.type === 'textarea' || s.type === 'code'" :data-field="s.key" v-model="vals[s.key]" :rows="s.type === 'code' ? 6 : 3"
           :class="['input', s.type === 'code' && 'font-mono text-xs']" :disabled="!s.canEdit"></textarea>
-        <input v-else v-model="vals[s.key]" :type="s.type === 'number' ? 'number' : 'text'" class="input" :disabled="!s.canEdit" />
+        <input v-else :data-field="s.key" v-model="vals[s.key]" :type="s.type === 'number' ? 'number' : 'text'" class="input" :disabled="!s.canEdit" />
         <p v-if="s.hint" class="hint">{{ s.hint }}</p>
         <p v-if="vals[s.key] !== s.default && s.canEdit && s.type !== 'html'" class="mt-1 text-xs">
           <button class="text-gray-400 hover:text-brand-600" @click="vals[s.key] = s.default">↺ Về mặc định</button>

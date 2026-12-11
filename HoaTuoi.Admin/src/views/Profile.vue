@@ -7,18 +7,18 @@
     <div class="grid gap-5 lg:grid-cols-2">
       <form class="card space-y-4" @submit.prevent="changePass">
         <h3 class="font-semibold text-gray-800 dark:text-white">Đổi mật khẩu</h3>
-        <div><label class="label">Mật khẩu hiện tại</label><input v-model="pw.oldPassword" type="password" class="input" autocomplete="current-password" required /></div>
-        <div><label class="label">Mật khẩu mới (tối thiểu 8 ký tự)</label><input v-model="pw.newPassword" type="password" class="input" autocomplete="new-password" minlength="8" required /></div>
-        <div><label class="label">Nhập lại mật khẩu mới</label><input v-model="pw.confirm" type="password" class="input" autocomplete="new-password" required /></div>
+        <div><label class="label">Mật khẩu hiện tại</label><input data-field="oldPassword" v-model="pw.oldPassword" type="password" class="input" autocomplete="current-password" required /></div>
+        <div><label class="label">Mật khẩu mới (tối thiểu 8 ký tự)</label><input data-field="newPassword" v-model="pw.newPassword" type="password" class="input" autocomplete="new-password" minlength="8" required /></div>
+        <div><label class="label">Nhập lại mật khẩu mới</label><input data-field="confirm" v-model="pw.confirm" type="password" class="input" autocomplete="new-password" required /></div>
         <p v-if="pw.confirm && pw.confirm !== pw.newPassword" class="text-sm text-error-600">Hai lần nhập chưa khớp.</p>
         <button class="btn btn-primary" :disabled="pw.confirm !== pw.newPassword || pw.newPassword.length < 8">Đổi mật khẩu</button>
       </form>
       <form v-if="!force" class="card space-y-4" @submit.prevent="saveProfile">
         <h3 class="font-semibold text-gray-800 dark:text-white">Thông tin</h3>
         <div><label class="label">Tên đăng nhập</label><input :value="auth.profile?.username" class="input" disabled /></div>
-        <div><label class="label">Họ tên</label><input v-model="pf.fullName" class="input" required /></div>
-        <div><label class="label">Email</label><input v-model="pf.email" type="email" class="input" /></div>
-        <div><label class="label">Điện thoại</label><input v-model="pf.phone" class="input" /></div>
+        <div><label class="label">Họ tên</label><input data-field="fullName" v-model="pf.fullName" class="input" required /></div>
+        <div><label class="label">Email</label><input data-field="email" v-model="pf.email" type="email" class="input" /></div>
+        <div><label class="label">Điện thoại</label><input data-field="phone" v-model="pf.phone" class="input" /></div>
         <button class="btn btn-primary">Lưu thông tin</button>
       </form>
     </div>

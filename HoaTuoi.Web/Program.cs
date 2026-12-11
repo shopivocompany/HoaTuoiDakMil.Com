@@ -37,6 +37,9 @@ builder.Services.AddSingleton<SettingsService>();
 builder.Services.AddScoped<DbInitializer>();
 builder.Services.AddScoped<MediaService>();
 builder.Services.AddScoped<SiteService>();
+builder.Services.AddScoped<OldSiteSync>();
+// Tải ảnh còn thiếu từ web cũ (Admin → Chuyển dữ liệu web cũ)
+builder.Services.AddHttpClient("oldsite", c => { c.Timeout = TimeSpan.FromSeconds(30); c.DefaultRequestHeaders.UserAgent.ParseAdd("HoaTuoiWeb-Migrate/1.0"); });
 
 // ---- Đăng nhập quản trị bằng JWT ----
 string jwtSecret = builder.Configuration["Jwt:Secret"] ?? "";
@@ -194,6 +197,6 @@ app.MapFallbackToFile("/admin/{*path:nonfile}", "admin/index.html");
 app.MapFallbackToFile("/admin", "admin/index.html");
 app.MapGet("/admin/", (HttpContext c) => Results.Redirect("/admin/login")).ExcludeFromDescription();
 app.MapGet("/health", async (AppDbContext db) =>
-    await db.Database.CanConnectAsync() ? Results.Ok(new { status = "ok", version = "1.0.0" }) : Results.StatusCode(503));
+    await db.Database.CanConnectAsync() ? Results.Ok(new { status = "ok", version = typeof(Program).Assembly.GetName().Version?.ToString(3) }) : Results.StatusCode(503));
 
 app.Run();

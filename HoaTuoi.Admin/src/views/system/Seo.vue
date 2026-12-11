@@ -15,11 +15,11 @@
         Thêm tay khi bạn biết một link cũ cụ thể cần chuyển.
       </p>
       <div class="mb-4 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-        <input v-model="nf.fromPath" class="input" placeholder="Link cũ, vd /khuyen-mai.aspx" />
-        <input v-model="nf.toPath" class="input" placeholder="Chuyển tới, vd /san-pham" />
+        <input data-field="fromPath" v-model="nf.fromPath" class="input" placeholder="Link cũ, vd /khuyen-mai.aspx" />
+        <input data-field="toPath" v-model="nf.toPath" class="input" placeholder="Chuyển tới, vd /san-pham" />
         <button class="btn btn-primary" @click="add">Thêm</button>
       </div>
-      <input v-model="filter" class="input mb-3 sm:w-72" placeholder="Lọc…" />
+      <input data-field="filter" v-model="filter" class="input mb-3 sm:w-72" placeholder="Lọc…" />
       <div class="overflow-x-auto">
         <table class="tbl">
           <thead><tr><th>Link cũ</th><th>Chuyển tới</th><th class="text-right">Lượt</th><th>Lần cuối</th><th>Loại</th><th></th></tr></thead>
@@ -44,8 +44,8 @@
         Phân biệt chữ hoa/thường. Bấm “Xem trước” để biết sẽ đổi ở đâu trước khi thay thật.
       </p>
       <div class="grid gap-3 sm:grid-cols-2">
-        <div><label class="label">Tìm chữ</label><input v-model="rp.find" class="input" /></div>
-        <div><label class="label">Thay bằng</label><input v-model="rp.replace" class="input" /></div>
+        <div><label class="label">Tìm chữ</label><input data-field="find" v-model="rp.find" class="input" /></div>
+        <div><label class="label">Thay bằng</label><input data-field="replace" v-model="rp.replace" class="input" /></div>
       </div>
       <div class="flex gap-2">
         <button class="btn btn-light" :disabled="rp.find.trim().length < 3" @click="replace(false)">Xem trước</button>

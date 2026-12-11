@@ -14,7 +14,7 @@
                     <a href="@Urls.Post(p)">
                         <img src="@SiteService.ImageOr(p.ImagePath)" alt="@p.Title" loading="lazy" />
                         <span>@p.Title</span>
-                        @if (!string.IsNullOrWhiteSpace(p.Summary)) { <small>@HtmlText.Plain(p.Summary, 110)</small> }
+                        <small>@HtmlText.Plain(string.IsNullOrWhiteSpace(p.Summary) ? S.Tokens(p.Content) : p.Summary, 110)</small>
                     </a>
                 </li>
             }

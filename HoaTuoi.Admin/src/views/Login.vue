@@ -9,10 +9,10 @@
       <p v-if="notice" class="mb-4 rounded-lg bg-warning-50 px-3 py-2 text-sm text-warning-700 dark:bg-warning-500/10">{{ notice }}</p>
       <p v-if="error" class="mb-4 rounded-lg bg-error-50 px-3 py-2 text-sm text-error-600 dark:bg-error-500/10">{{ error }}</p>
       <label class="label">Tên đăng nhập</label>
-      <input v-model="username" class="input mb-4" autocomplete="username" autofocus required />
+      <input data-field="username" v-model="username" class="input mb-4" autocomplete="username" autofocus required />
       <label class="label">Mật khẩu</label>
       <div class="relative mb-6">
-        <input v-model="password" :type="show ? 'text' : 'password'" class="input pr-10" autocomplete="current-password" required />
+        <input data-field="password" v-model="password" :type="show ? 'text' : 'password'" class="input pr-10" autocomplete="current-password" required />
         <button type="button" class="absolute right-2 top-2 text-gray-400" @click="show = !show" tabindex="-1">
           <EyeOff v-if="show" class="h-5 w-5" /><Eye v-else class="h-5 w-5" />
         </button>

@@ -87,19 +87,21 @@ namespace HoaTuoi.Web.Middlewares
             catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested) { }
             catch (Exception ex) when (ctx.Request.Path.StartsWithSegments("/api"))
             {
-                var (status, msg, code) = ex switch
+                var (status, msg, code, field) = ex switch
                 {
-                    BusinessException be => (be.StatusCode, be.Message, be.ErrorCode),
-                    DbUpdateConcurrencyException => (409, "Dữ liệu vừa bị người khác thay đổi. Tải lại trang rồi thử lại.", ErrorCodes.StateConflict),
+                    BusinessException be => (be.StatusCode, be.Message, be.ErrorCode, be.Field),
+                    DbUpdateConcurrencyException => (409, "Dữ liệu vừa bị người khác thay đổi. Tải lại trang rồi thử lại.", ErrorCodes.StateConflict, (string?)null),
                     DbUpdateException { InnerException: Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 } } =>
-                        (409, "Bị trùng với dữ liệu đã có (thường là đường dẫn trùng). Hãy sửa lại.", ErrorCodes.Duplicate),
-                    BadHttpRequestException bre => (bre.StatusCode == 413 ? 413 : 400, bre.StatusCode == 413 ? "Tệp gửi lên quá lớn." : "Dữ liệu gửi lên bị lỗi.", ErrorCodes.BadRequest),
-                    _ => (500, "Đã xảy ra lỗi trên máy chủ. Vui lòng thử lại sau.", ErrorCodes.InternalError)
+                        (409, "Bị trùng với dữ liệu đã có (thường là đường dẫn trùng). Hãy sửa lại.", ErrorCodes.Duplicate, (string?)"slug"),
+                    BadHttpRequestException bre => (bre.StatusCode == 413 ? 413 : 400, bre.StatusCode == 413 ? "Tệp gửi lên quá lớn." : "Dữ liệu gửi lên bị lỗi.", ErrorCodes.BadRequest, (string?)null),
+                    _ => (500, "Đã xảy ra lỗi trên máy chủ. Vui lòng thử lại sau.", ErrorCodes.InternalError, (string?)null)
                 };
                 if (status >= 500) _log.LogError(ex, "Lỗi API {Method} {Path}", ctx.Request.Method, ctx.Request.Path);
                 if (ctx.Response.HasStarted) return;
                 ctx.Response.StatusCode = status;
-                await ctx.Response.WriteAsJsonAsync(ApiResponse<object>.Fail(msg, code));
+                var body = ApiResponse<object>.Fail(msg, code);
+                if (field != null) body.Errors = new() { [field] = new[] { msg } };   // trang quản trị tô đỏ ô này
+                await ctx.Response.WriteAsJsonAsync(body);
             }
         }
     }

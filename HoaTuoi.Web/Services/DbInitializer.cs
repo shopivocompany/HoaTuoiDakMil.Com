@@ -109,7 +109,7 @@ namespace HoaTuoi.Web.Services
         public record OldPack(List<OldRow> KieuDang, List<OldRow> MauSac, List<OldRow> ChuDe, List<OldRow> SanPham, List<OldRow> YNghia, List<OldRow> BaiViet, List<OldRow> Slide, List<OldRow> Page);
 
         /// <summary>Thay tên thương hiệu cứng trong nội dung cũ bằng mã để đổi được ở Admin.</summary>
-        private static string? Brandify(string? html)
+        internal static string? Brandify(string? html)
         {
             if (string.IsNullOrEmpty(html)) return html;
             return html
@@ -118,7 +118,7 @@ namespace HoaTuoi.Web.Services
                 .Replace("www.hoatuoidakmil.com", "{{TEN_MIEN}}", StringComparison.OrdinalIgnoreCase);
         }
 
-        private static string? Img(string folder, string? file) =>
+        internal static string? Img(string folder, string? file) =>
             string.IsNullOrWhiteSpace(file) ? null : $"/{AppConstants.UploadFolder}/{folder}/{file.Trim()}";
 
         public async Task<string> ImportOldDataAsync(string file)
@@ -227,7 +227,7 @@ namespace HoaTuoi.Web.Services
         /// Trang Liên hệ cũ chứa 6 số tài khoản ngân hàng: theo quyết định của chủ shop thì bỏ.
         /// Cắt từ dòng "Thanh toán qua ngân hàng" trở xuống.
         /// </summary>
-        private static string? CleanContact(string? zone, string? html)
+        internal static string? CleanContact(string? zone, string? html)
         {
             if (zone != "lien-he" || string.IsNullOrEmpty(html)) return html;
             int i = html.IndexOf("Thanh toán qua ngân hàng", StringComparison.OrdinalIgnoreCase);
@@ -237,7 +237,7 @@ namespace HoaTuoi.Web.Services
             return html[..(tagStart > 0 ? tagStart : i)];
         }
 
-        private static string Unique(string slug, HashSet<string> used)
+        internal static string Unique(string slug, HashSet<string> used)
         {
             if (slug == "") slug = "muc";
             string s = slug; int n = 2;

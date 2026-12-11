@@ -24,14 +24,14 @@
     <Modal v-model="open" :title="m?.roleId ? 'Sửa vai trò' : 'Thêm vai trò'">
       <div v-if="m" class="space-y-4">
         <div class="grid gap-4 sm:grid-cols-2">
-          <div><label class="label">Tên vai trò *</label><input v-model="m.roleName" class="input" /></div>
-          <div><label class="label">Mô tả</label><input v-model="m.description" class="input" /></div>
+          <div><label class="label">Tên vai trò *</label><input data-field="roleName" v-model="m.roleName" class="input" /></div>
+          <div><label class="label">Mô tả</label><input data-field="description" v-model="m.description" class="input" /></div>
         </div>
         <div>
           <label class="label">Quyền</label>
           <div class="grid gap-2 sm:grid-cols-2">
             <label v-for="p in perms" :key="p.permissionId" class="flex items-center gap-2 rounded-lg border border-gray-200 p-2 text-sm dark:border-gray-700">
-              <input type="checkbox" :value="p.permissionId" v-model="m.permissionIds" />
+              <input type="checkbox" :value="p.permissionId" data-field="permissionIds" v-model="m.permissionIds" />
               {{ p.permissionName }}
             </label>
           </div>

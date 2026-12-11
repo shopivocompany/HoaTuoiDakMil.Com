@@ -33,7 +33,7 @@ namespace HoaTuoi.Web.Controllers
         public static string MakeSlug(string? wanted, string fallbackTitle)
         {
             string s = Slug.From(string.IsNullOrWhiteSpace(wanted) ? fallbackTitle : wanted);
-            if (s == "") throw new BusinessException(400, "Đường dẫn không hợp lệ.");
+            if (s == "") throw new BusinessException(400, "Đường dẫn không hợp lệ.") { Field = "slug" };
             return s;
         }
 
@@ -149,9 +149,9 @@ namespace HoaTuoi.Web.Controllers
 
         private async Task Apply(Product p, ProductSave r)
         {
-            if (r.StyleId != null && !await _db.Categories.AnyAsync(c => c.CategoryId == r.StyleId && c.Type == CategoryTypes.Style)) throw new BusinessException(400, "Kiểu dáng không hợp lệ.");
-            if (r.ColorId != null && !await _db.Categories.AnyAsync(c => c.CategoryId == r.ColorId && c.Type == CategoryTypes.Color)) throw new BusinessException(400, "Màu không hợp lệ.");
-            if (r.Price < 0 || r.OldPrice < 0) throw new BusinessException(400, "Giá không được âm.");
+            if (r.StyleId != null && !await _db.Categories.AnyAsync(c => c.CategoryId == r.StyleId && c.Type == CategoryTypes.Style)) throw new BusinessException(400, "Kiểu dáng không hợp lệ.") { Field = "styleId" };
+            if (r.ColorId != null && !await _db.Categories.AnyAsync(c => c.CategoryId == r.ColorId && c.Type == CategoryTypes.Color)) throw new BusinessException(400, "Màu không hợp lệ.") { Field = "colorId" };
+            if (r.Price < 0 || r.OldPrice < 0) throw new BusinessException(400, "Giá không được âm.") { Field = r.Price < 0 ? "price" : "oldPrice" };
             p.Name = r.Name.Trim(); p.Slug = ContentRules.MakeSlug(r.Slug, r.Name);
             p.StyleId = r.StyleId; p.ColorId = r.ColorId; p.Price = r.Price; p.OldPrice = r.OldPrice;
             p.Summary = r.Summary?.Trim(); p.Description = HtmlText.Clean(r.Description); p.ImagePath = r.ImagePath;
@@ -355,7 +355,7 @@ namespace HoaTuoi.Web.Controllers
         private static void Apply(Page p, PageSave r)
         {
             string slug = ContentRules.MakeSlug(r.Slug, r.Title);
-            if (ContentRules.Reserved.Contains(slug)) throw new BusinessException(400, $"Đường dẫn \"{slug}\" trùng đường dẫn hệ thống, hãy chọn tên khác.");
+            if (ContentRules.Reserved.Contains(slug)) throw new BusinessException(400, $"Đường dẫn \"{slug}\" trùng đường dẫn hệ thống, hãy chọn tên khác.") { Field = "slug" };
             p.Title = r.Title.Trim(); p.Slug = slug; p.Content = HtmlText.Clean(r.Content);
             p.ShowInMenu = r.ShowInMenu; p.ShowInFooter = r.ShowInFooter; p.SortOrder = r.SortOrder; p.IsActive = r.IsActive;
             p.SeoTitle = r.SeoTitle?.Trim(); p.SeoDescription = r.SeoDescription?.Trim(); p.UpdatedAt = DateTime.UtcNow;
@@ -438,7 +438,7 @@ namespace HoaTuoi.Web.Controllers
         {
             c.Name = r.Name.Trim(); c.Title = r.Title?.Trim();
             c.Phone = PhoneText.Digits(r.Phone); c.ZaloPhone = PhoneText.Digits(r.ZaloPhone);
-            if (string.IsNullOrEmpty(c.Phone) && string.IsNullOrEmpty(c.ZaloPhone)) throw new BusinessException(400, "Nhập ít nhất số điện thoại hoặc số Zalo.");
+            if (string.IsNullOrEmpty(c.Phone) && string.IsNullOrEmpty(c.ZaloPhone)) throw new BusinessException(400, "Nhập ít nhất số điện thoại hoặc số Zalo.") { Field = "phone" };
             c.ShowInFloating = r.ShowInFloating; c.SortOrder = r.SortOrder; c.IsActive = r.IsActive;
             return c;
         }
@@ -457,8 +457,8 @@ namespace HoaTuoi.Web.Controllers
         public async Task<IActionResult> AddRedirect(RedirectSave r)
         {
             string from = RedirectService.Normalize(r.FromPath.Trim()), to = r.ToPath.Trim();
-            if (!from.StartsWith('/')) return BadRequest(ApiResponse<object>.Fail("Link cũ phải bắt đầu bằng dấu / (không ghi tên miền)."));
-            if (await _db.Url_Redirects.AnyAsync(x => x.FromPath == from)) return Conflict(ApiResponse<object>.Fail("Link cũ này đã có chuyển hướng."));
+            if (!from.StartsWith('/')) throw new BusinessException(400, "Link cũ phải bắt đầu bằng dấu / (không ghi tên miền).") { Field = "fromPath" };
+            if (await _db.Url_Redirects.AnyAsync(x => x.FromPath == from)) throw new BusinessException(409, "Link cũ này đã có chuyển hướng.") { Field = "fromPath" };
             _db.Url_Redirects.Add(new Url_Redirect { FromPath = from, ToPath = to });
             await _db.SaveChangesAsync();
             return Ok(ApiResponse<object>.Ok("Đã thêm chuyển hướng.", null));
@@ -479,7 +479,7 @@ namespace HoaTuoi.Web.Controllers
         [HttpPost("replace")]
         public async Task<IActionResult> Replace(ReplaceRequest r)
         {
-            if (r.Find.Trim().Length < 3) return BadRequest(ApiResponse<object>.Fail("Chữ cần tìm tối thiểu 3 ký tự."));
+            if (r.Find.Trim().Length < 3) throw new BusinessException(400, "Chữ cần tìm tối thiểu 3 ký tự.") { Field = "find" };
             string f = r.Find, t = r.Replace ?? "";
             var hits = new List<string>();
             int n = 0;

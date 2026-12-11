@@ -1,4 +1,5 @@
 <template>
+  <div class="rich-editor">
   <Editor
     :model-value="modelValue ?? ''"
     @update:model-value="(v: string) => emit('update:modelValue', v)"
@@ -6,6 +7,7 @@
     license-key="gpl"
     :init="init"
   />
+  </div>
 </template>
 
 <script setup lang="ts">

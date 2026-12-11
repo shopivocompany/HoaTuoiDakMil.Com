@@ -1,7 +1,7 @@
 <template>
   <AdminLayout>
     <PageHeader :title="label" :desc="`${list.length} bài`">
-      <input v-model="q" class="input w-56" placeholder="Tìm tiêu đề…" @keyup.enter="load" />
+      <input data-field="q" v-model="q" class="input w-56" placeholder="Tìm tiêu đề…" @keyup.enter="load" />
       <router-link :to="`/posts/${type}/new`" class="btn btn-primary"><Plus class="h-4 w-4" /> Viết bài mới</router-link>
     </PageHeader>
     <div class="card overflow-x-auto">

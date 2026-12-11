@@ -28,15 +28,15 @@
     <Modal v-model="open" :title="m?.categoryId ? 'Sửa: ' + m.name : 'Thêm mới'" width="max-w-3xl">
       <div v-if="m" class="grid gap-4 md:grid-cols-3">
         <div class="space-y-4 md:col-span-2">
-          <div><label class="label">Tên *</label><input v-model="m.name" class="input" maxlength="150" /></div>
-          <div><label class="label">Đường dẫn</label><input v-model="m.slug" class="input" placeholder="tự tạo từ tên" /><p class="hint">Đổi đường dẫn thì link cũ tự chuyển sang link mới.</p></div>
-          <div><label class="label">Mô tả (hiện trên đầu trang danh mục)</label><RichEditor v-model="m.description" folder="kieu-dang" :height="220" /></div>
+          <div><label class="label">Tên *</label><input data-field="name" v-model="m.name" class="input" maxlength="150" /></div>
+          <div><label class="label">Đường dẫn</label><input data-field="slug" v-model="m.slug" class="input" placeholder="tự tạo từ tên" /><p class="hint">Đổi đường dẫn thì link cũ tự chuyển sang link mới.</p></div>
+          <div><label class="label">Mô tả (hiện trên đầu trang danh mục)</label><RichEditor data-field="description" v-model="m.description" folder="kieu-dang" :height="220" /></div>
           <SeoFields v-model:title="m.seoTitle" v-model:description="m.seoDescription" :fallback-title="m.name" :url="m.url" />
         </div>
         <div class="space-y-4">
-          <ImagePicker v-model="m.imagePath" :folder="type === 'COLOR' ? 'mau-sac' : 'kieu-dang'" :name="m.name" />
-          <div><label class="label">Thứ tự</label><input v-model.number="m.sortOrder" type="number" class="input" /></div>
-          <Toggle v-model="m.isActive" label="Hiện trên web" />
+          <ImagePicker data-field="imagePath" v-model="m.imagePath" :folder="type === 'COLOR' ? 'mau-sac' : 'kieu-dang'" :name="m.name" />
+          <div><label class="label">Thứ tự</label><input data-field="sortOrder" v-model.number="m.sortOrder" type="number" class="input" /></div>
+          <Toggle data-field="isActive" v-model="m.isActive" label="Hiện trên web" />
         </div>
       </div>
       <template #footer>

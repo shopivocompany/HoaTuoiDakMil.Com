@@ -11,6 +11,8 @@ namespace HoaTuoi.Web.Utils
     {
         public int StatusCode { get; }
         public string ErrorCode { get; }
+        /// <summary>Tên ô nhập gây lỗi (vd "slug", "price"): trang quản trị tô đỏ đúng ô đó.</summary>
+        public string? Field { get; init; }
 
         public BusinessException(int statusCode, string message, string? errorCode = null) : base(message)
         {

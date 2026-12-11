@@ -1,4 +1,4 @@
-# Website Hoa Tươi Dakmil (v1.0.0)
+# Website Hoa Tươi Dakmil (v1.0.1)
 
 Một website gộp chung 3 phần, chạy trên **ASP.NET Core 10 + SQL Server**:
 
@@ -27,7 +27,7 @@ Cần cài **.NET 10 SDK** và **Node.js 20+**. Mở PowerShell tại thư mục
 .\build.ps1
 ```
 
-Kết quả: thư mục `..\build_public` và file `..\HoaTuoiDakMil-v1.0.0.zip`.
+Kết quả: thư mục `..\build_public` và file `..\HoaTuoiDakMil-v<phiên bản>.zip`.
 
 ## Đưa lên hosting Plesk (Windows)
 
@@ -39,6 +39,16 @@ Kết quả: thư mục `..\build_public` và file `..\HoaTuoiDakMil-v1.0.0.zip`
    Web tự khởi động lại, **tự tạo bảng** và **tự chuyển toàn bộ dữ liệu + ảnh web cũ** (176 sản phẩm, bài viết, trang...).
 6. Vào `https://tên-miền/admin/` → đăng nhập `superadmin` với mật khẩu vừa đặt → web bắt đổi mật khẩu ngay lần đầu.
 7. Vào **Cấu hình website**: kiểm tra tên web, địa chỉ, hotline, Zalo, Fanpage, mã Google Analytics (GA4).
+
+### Bổ sung / đồng bộ dữ liệu từ web cũ
+
+Admin → **Chuyển dữ liệu web cũ** (chỉ Superadmin):
+1. Chọn nguồn **CSDL web cũ**, nhập máy chủ, tên CSDL, tài khoản, mật khẩu của CSDL web cũ (xem trong Plesk → Databases). Mật khẩu không được lưu lại.
+2. Bấm **Kiểm tra & so sánh** để xem web cũ có bao nhiêu, web mới đang thiếu bao nhiêu.
+3. Bấm **Chuyển dữ liệu**, chế độ **Bổ sung** (an toàn): thêm mục thiếu, điền các ô đang trống, không đè những gì đã sửa.
+4. Mục **Ảnh**: nhập địa chỉ web cũ rồi bấm **Tải ảnh còn thiếu**, web tự tải ảnh chưa có về.
+
+Chạy lại bao nhiêu lần cũng không bị trùng. Nên chạy thêm một lần ngay trước khi tắt web cũ để lấy phần mới đăng gần đây.
 
 ### Chạy thử trên tên miền tạm
 

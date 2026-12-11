@@ -7,11 +7,11 @@
     </div>
     <div class="card">
       <div v-if="tab === 0" class="mb-3 grid gap-2 sm:grid-cols-3">
-        <select v-model="table" class="input" @change="load(1)">
+        <select data-field="table" v-model="table" class="input" @change="load(1)">
           <option value="">Mọi loại dữ liệu</option>
           <option v-for="(v, k) in tables" :key="k" :value="k">{{ v }}</option>
         </select>
-        <input v-model="q" class="input" placeholder="Mã bản ghi hoặc chữ trong nội dung" @keyup.enter="load(1)" />
+        <input data-field="q" v-model="q" class="input" placeholder="Mã bản ghi hoặc chữ trong nội dung" @keyup.enter="load(1)" />
       </div>
       <div class="overflow-x-auto">
         <table v-if="tab === 0" class="tbl">
@@ -74,10 +74,10 @@ const table = ref('')
 const q = ref('')
 const openId = ref<number | null>(null)
 const tables: Record<string, string> = {
-  Products: 'Sản phẩm', Categories: 'Danh mục', Posts: 'Bài viết', Pages: 'Trang', Slides: 'Ảnh trình chiếu', Support_Contacts: 'Người hỗ trợ',
+  OldSite: 'Chuyển dữ liệu web cũ', Products: 'Sản phẩm', Categories: 'Danh mục', Posts: 'Bài viết', Pages: 'Trang', Slides: 'Ảnh trình chiếu', Support_Contacts: 'Người hỗ trợ',
   System_Configs: 'Cấu hình', Url_Redirects: 'Chuyển hướng', Admins: 'Tài khoản', Roles: 'Vai trò', Role_Permissions: 'Phân quyền',
 }
-const actions: Record<string, string> = { Added: 'Thêm', Modified: 'Sửa', Deleted: 'Xóa' }
+const actions: Record<string, string> = { Added: 'Thêm', Modified: 'Sửa', Deleted: 'Xóa', SYNC: 'Chuyển dữ liệu' }
 const actionClass = (a: string) => (a === 'Deleted' ? 'badge-pink' : a === 'Added' ? 'badge-green' : 'badge-gray')
 
 function parse(s?: string) { try { return s ? JSON.parse(s) : {} } catch { return { '(nội dung)': s } } }

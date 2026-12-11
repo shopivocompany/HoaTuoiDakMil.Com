@@ -71,7 +71,7 @@ namespace HoaTuoi.Web.Services
                 if (def.SadOnly && !isSad) throw new BusinessException(403, $"Chỉ Superadmin được sửa \"{def.Label}\".");
                 string value = (raw ?? "").Trim();
                 if (def.Type == "html") value = HtmlText.Clean(value) ?? "";
-                if (def.Type == "number" && !int.TryParse(value, out _)) throw new BusinessException(400, $"\"{def.Label}\" phải là số.");
+                if (def.Type == "number" && !int.TryParse(value, out _)) throw new BusinessException(400, $"\"{def.Label}\" phải là số.") { Field = key };
                 if (def.Type == "bool") value = value.Equals("true", StringComparison.OrdinalIgnoreCase) ? "true" : "false";
                 if (existing.TryGetValue(key, out var row))
                 {

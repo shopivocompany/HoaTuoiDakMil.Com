@@ -8,10 +8,10 @@
     <div v-if="m" class="grid gap-5 lg:grid-cols-3">
       <div class="space-y-5 lg:col-span-2">
         <div class="card space-y-4">
-          <div><label class="label">Tiêu đề *</label><input v-model="m.title" class="input" maxlength="200" /></div>
+          <div><label class="label">Tiêu đề *</label><input data-field="title" v-model="m.title" class="input" maxlength="200" /></div>
           <div>
             <label class="label">Nội dung</label>
-            <RichEditor v-model="m.content" folder="trang" :height="560" />
+            <RichEditor data-field="content" v-model="m.content" folder="trang" :height="560" />
             <p class="hint">
               Có thể gõ mã tự thay: <code v-pre>{{TEN_WEB}}</code>, <code v-pre>{{TEN_SHOP}}</code>, <code v-pre>{{TEN_MIEN}}</code>, <code v-pre>{{HOTLINE}}</code>,
               <code v-pre>{{DIA_CHI}}</code>, <code v-pre>{{EMAIL}}</code>, <code v-pre>{{NAM}}</code> — đổi trong Cấu hình là mọi trang tự đổi theo.
@@ -22,17 +22,17 @@
           <h3 class="mb-3 font-semibold text-gray-800 dark:text-white">SEO</h3>
           <div class="mb-3">
             <label class="label">Đường dẫn</label>
-            <div class="flex items-center gap-2"><span class="text-sm text-gray-500">/</span><input v-model="m.slug" class="input" :disabled="m.isSystem" placeholder="tự tạo từ tiêu đề" /></div>
+            <div class="flex items-center gap-2"><span class="text-sm text-gray-500">/</span><input data-field="slug" v-model="m.slug" class="input" :disabled="m.isSystem" placeholder="tự tạo từ tiêu đề" /></div>
             <p v-if="m.isSystem" class="hint">Trang hệ thống giữ cố định đường dẫn.</p>
           </div>
           <SeoFields v-model:title="m.seoTitle" v-model:description="m.seoDescription" :fallback-title="m.title" :url="url" />
         </div>
       </div>
       <div class="card h-fit space-y-3">
-        <Toggle v-model="m.isActive" label="Hiện trên web" :disabled="m.isSystem" />
-        <Toggle v-model="m.showInMenu" label="Hiện trên menu chính" />
-        <Toggle v-model="m.showInFooter" label="Hiện ở chân trang" />
-        <div><label class="label">Thứ tự</label><input v-model.number="m.sortOrder" type="number" class="input" /></div>
+        <Toggle data-field="isActive" v-model="m.isActive" label="Hiện trên web" :disabled="m.isSystem" />
+        <Toggle data-field="showInMenu" v-model="m.showInMenu" label="Hiện trên menu chính" />
+        <Toggle data-field="showInFooter" v-model="m.showInFooter" label="Hiện ở chân trang" />
+        <div><label class="label">Thứ tự</label><input data-field="sortOrder" v-model.number="m.sortOrder" type="number" class="input" /></div>
       </div>
     </div>
   </AdminLayout>

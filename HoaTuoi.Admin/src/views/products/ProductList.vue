@@ -6,16 +6,16 @@
 
     <div class="card">
       <div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-        <input v-model="f.q" class="input lg:col-span-2" placeholder="Tìm theo tên hoặc mã (vd 125)" @keyup.enter="load(1)" />
-        <select v-model="f.styleId" class="input" @change="load(1)">
+        <input data-field="q" v-model="f.q" class="input lg:col-span-2" placeholder="Tìm theo tên hoặc mã (vd 125)" @keyup.enter="load(1)" />
+        <select data-field="styleId" v-model="f.styleId" class="input" @change="load(1)">
           <option :value="null">Mọi kiểu dáng</option>
           <option v-for="c in styles" :key="c.categoryId" :value="c.categoryId">{{ c.name }}</option>
         </select>
-        <select v-model="f.colorId" class="input" @change="load(1)">
+        <select data-field="colorId" v-model="f.colorId" class="input" @change="load(1)">
           <option :value="null">Mọi màu</option>
           <option v-for="c in colors" :key="c.categoryId" :value="c.categoryId">{{ c.name }}</option>
         </select>
-        <select v-model="f.status" class="input" @change="load(1)">
+        <select data-field="status" v-model="f.status" class="input" @change="load(1)">
           <option value="">Mọi trạng thái</option>
           <option value="active">Đang hiện</option>
           <option value="hidden">Đang ẩn</option>
@@ -23,7 +23,7 @@
           <option value="noprice">Chưa có giá</option>
           <option value="nodesc">Chưa có mô tả</option>
         </select>
-        <select v-model="f.sort" class="input" @change="load(1)">
+        <select data-field="sort" v-model="f.sort" class="input" @change="load(1)">
           <option value="new">Mới nhất</option>
           <option value="old">Cũ nhất</option>
           <option value="view">Xem nhiều</option>
@@ -64,7 +64,7 @@
           </thead>
           <tbody>
             <tr v-for="p in items" :key="p.productId">
-              <td><input type="checkbox" :value="p.productId" v-model="sel" /></td>
+              <td><input type="checkbox" :value="p.productId" data-field="sel" v-model="sel" /></td>
               <td><img :src="img(p.imagePath)" class="h-14 w-10 rounded object-cover" loading="lazy" /></td>
               <td>
                 <router-link :to="`/products/${p.productId}`" class="font-medium text-gray-800 hover:text-brand-600 dark:text-white/90">

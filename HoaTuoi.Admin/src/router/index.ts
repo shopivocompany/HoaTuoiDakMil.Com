@@ -26,6 +26,7 @@ const router = createRouter({
     { path: '/settings/:group?', component: () => import('@/views/system/Settings.vue'), meta: { title: 'Cấu hình website', perm: 'SETTING_EDIT' } },
     { path: '/seo', component: () => import('@/views/system/Seo.vue'), meta: { title: 'SEO & chuyển hướng', perm: 'SEO_MANAGE' } },
     { path: '/admins', component: () => import('@/views/system/Admins.vue'), meta: { title: 'Tài khoản quản trị', sad: true } },
+    { path: '/migrate', component: () => import('@/views/system/Migrate.vue'), meta: { title: 'Chuyển dữ liệu web cũ', sad: true } },
     { path: '/roles', component: () => import('@/views/system/Roles.vue'), meta: { title: 'Vai trò & phân quyền', sad: true } },
     { path: '/logs', component: () => import('@/views/system/Logs.vue'), meta: { title: 'Nhật ký', perm: 'LOG_VIEW' } },
     { path: '/profile', component: () => import('@/views/Profile.vue'), meta: { title: 'Hồ sơ & mật khẩu' } },

@@ -6,7 +6,7 @@
 #   ..\HoaTuoiDakMil-v<phiên bản>.zip   nén nội dung build_public
 # Cần cài: .NET 10 SDK, Node.js 20+
 # =====================================================================
-param([string]$Version = "1.0.0")
+param([string]$Version = "1.0.1")
 $ErrorActionPreference = "Stop"
 $src    = $PSScriptRoot
 $root   = Split-Path $src -Parent

@@ -23,23 +23,23 @@
     </div>
     <Modal v-model="open" :title="m?.adminId ? 'Sửa tài khoản' : 'Thêm tài khoản'">
       <div v-if="m" class="grid gap-4 sm:grid-cols-2">
-        <div><label class="label">Tên đăng nhập *</label><input v-model="m.username" class="input" :disabled="m.isSuperAdmin" autocomplete="off" /></div>
-        <div><label class="label">Họ tên *</label><input v-model="m.fullName" class="input" /></div>
-        <div><label class="label">Email</label><input v-model="m.email" class="input" type="email" /></div>
-        <div><label class="label">Điện thoại</label><input v-model="m.phone" class="input" /></div>
+        <div><label class="label">Tên đăng nhập *</label><input data-field="username" v-model="m.username" class="input" :disabled="m.isSuperAdmin" autocomplete="off" /></div>
+        <div><label class="label">Họ tên *</label><input data-field="fullName" v-model="m.fullName" class="input" /></div>
+        <div><label class="label">Email</label><input data-field="email" v-model="m.email" class="input" type="email" /></div>
+        <div><label class="label">Điện thoại</label><input data-field="phone" v-model="m.phone" class="input" /></div>
         <div v-if="!m.isSuperAdmin">
           <label class="label">Vai trò *</label>
-          <select v-model="m.roleId" class="input"><option v-for="r in roles" :key="r.roleId" :value="r.roleId">{{ r.roleName }}</option></select>
+          <select data-field="roleId" v-model="m.roleId" class="input"><option v-for="r in roles" :key="r.roleId" :value="r.roleId">{{ r.roleName }}</option></select>
         </div>
         <div>
           <label class="label">{{ m.adminId ? 'Đặt lại mật khẩu' : 'Mật khẩu tạm *' }}</label>
           <div class="flex gap-1">
-            <input v-model="m.password" class="input" autocomplete="new-password" :placeholder="m.adminId ? 'để trống = giữ nguyên' : 'tối thiểu 8 ký tự'" />
+            <input data-field="password" v-model="m.password" class="input" autocomplete="new-password" :placeholder="m.adminId ? 'để trống = giữ nguyên' : 'tối thiểu 8 ký tự'" />
             <button type="button" class="btn btn-light" title="Tạo ngẫu nhiên" @click="m.password = randomPass()"><Dice5 class="h-4 w-4" /></button>
           </div>
           <p class="hint">Gửi mật khẩu này cho người dùng; họ sẽ phải đổi khi đăng nhập.</p>
         </div>
-        <div v-if="!m.isSuperAdmin" class="sm:col-span-2"><Toggle v-model="m.isActive" label="Cho phép đăng nhập" /></div>
+        <div v-if="!m.isSuperAdmin" class="sm:col-span-2"><Toggle data-field="isActive" v-model="m.isActive" label="Cho phép đăng nhập" /></div>
       </div>
       <template #footer>
         <button class="btn btn-light" @click="open = false">Đóng</button>
