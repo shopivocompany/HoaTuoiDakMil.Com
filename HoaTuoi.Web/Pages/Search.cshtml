@@ -1,0 +1,28 @@
+@page "/tim-kiem"
+@model SearchModel
+<section class="container">
+    <h1 class="page-title">@(string.IsNullOrEmpty(Model.Q) ? "Tìm kiếm" : $"Kết quả cho \"{Model.Q}\"")</h1>
+    <form class="search search-lg" action="/tim-kiem" method="get">
+        <input type="search" name="q" value="@Model.Q" placeholder="Nhập tên hoa, màu, dịp tặng hoặc mã sản phẩm (vd: 125)" autofocus />
+        <button type="submit">Tìm</button>
+    </form>
+    @if (!string.IsNullOrEmpty(Model.Q))
+    {
+        @if (Model.Products.Count == 0 && Model.Posts.Count == 0)
+        {
+            <p class="empty">Không tìm thấy kết quả phù hợp. Nhắn Zalo để shop tư vấn mẫu theo yêu cầu nhé!</p>
+        }
+        @if (Model.Products.Count > 0)
+        {
+            <h2 class="sub-title">Mẫu hoa (@Model.Products.Count)</h2>
+            <partial name="_ProductGrid" model="Model.Products" />
+        }
+        @if (Model.Posts.Count > 0)
+        {
+            <h2 class="sub-title">Bài viết</h2>
+            <ul class="aside-list aside-list-wide">
+                @foreach (var p in Model.Posts) { <li><a href="@Urls.Post(p)"><img src="@SiteService.ImageOr(p.ImagePath)" alt="" loading="lazy" width="64" height="64" /><span>@p.Title</span></a></li> }
+            </ul>
+        }
+    }
+</section>

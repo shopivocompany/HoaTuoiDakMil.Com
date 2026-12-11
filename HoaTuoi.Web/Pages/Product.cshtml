@@ -1,0 +1,85 @@
+@page "/hoa/{slugid}"
+@model ProductModel
+@{
+    var S = Model.Site.S;
+    var p = Model.Item;
+    var contacts = await Model.Site.ContactsAsync();
+    var zaloContacts = contacts.Where(c => !string.IsNullOrEmpty(c.ZaloPhone)).ToList();
+    string zalo = zaloContacts.FirstOrDefault()?.ZaloPhone ?? Model.Site.ZaloDefault;
+    string messenger = Model.Site.MessengerUrl(Model.OrderText);
+    bool showPrice = S.GetBool(SettingKeys.ShowPrice) && p.Price != null;
+}
+<article class="container product">
+    <div class="product-gallery">
+        <a href="@SiteService.ImageOr(p.ImagePath)" class="zoom" data-lightbox title="Bấm để phóng to">
+            <img src="@SiteService.ImageOr(p.ImagePath)" alt="@p.Name" width="400" height="600" fetchpriority="high" />
+        </a>
+    </div>
+    <div class="product-info">
+        <h1>@p.Name</h1>
+        <div class="product-meta">
+            <span class="code" data-copy="MS @p.ProductId" title="Bấm để sao chép mã">Mã: <strong>MS @p.ProductId</strong></span>
+            @if (Model.Style != null) { <a href="@Urls.Category(Model.Style)">@Model.Style.Name</a> }
+            @if (Model.Color != null) { <a href="@Urls.Category(Model.Color)">@Model.Color.Name</a> }
+        </div>
+        <div class="product-price">
+            @if (showPrice)
+            {
+                <strong>@Money.Vnd(p.Price)</strong>
+                @if (p.OldPrice != null && p.OldPrice > p.Price) { <del>@Money.Vnd(p.OldPrice)</del> }
+            }
+            else
+            {
+                <strong class="contact">Giá: @S.Get(SettingKeys.PriceEmptyText)</strong>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(p.Summary) && p.Summary != p.Name) { <p class="product-summary">@p.Summary</p> }
+
+        <div class="order-box">
+            <h2>Đặt mẫu hoa này</h2>
+            <div class="order-buttons">
+                @if (zalo.Length > 0)
+                {
+                    <a class="btn btn-zalo" href="https://zalo.me/@zalo" target="_blank" rel="noopener" data-order-zalo data-text="@Model.OrderText" data-track="order_zalo">
+                        Đặt qua Zalo
+                    </a>
+                }
+                @if (messenger.Length > 0)
+                {
+                    <a class="btn btn-mess" href="@messenger" target="_blank" rel="noopener" data-track="order_messenger">Nhắn Messenger</a>
+                }
+                <a class="btn btn-call" href="tel:@Model.Site.HotlineDigits" data-track="order_call">Gọi @S.Get(SettingKeys.Hotline)</a>
+            </div>
+            @if (zaloContacts.Count > 1)
+            {
+                <p class="order-others">Hoặc Zalo:
+                    @foreach (var c in zaloContacts.Skip(1)) { <a href="https://zalo.me/@c.ZaloPhone" target="_blank" rel="noopener" data-order-zalo data-text="@Model.OrderText">@c.Name</a> }
+                </p>
+            }
+            <p class="order-note">@S.Get(SettingKeys.OrderNote)</p>
+        </div>
+
+        <div class="share">
+            <span>Chia sẻ:</span>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(Model.AbsoluteUrl)" target="_blank" rel="noopener" class="sh-fb">Facebook</a>
+            <button type="button" class="sh-native" data-share data-title="@p.Name" data-url="@Model.AbsoluteUrl">Zalo / khác</button>
+            <button type="button" class="sh-copy" data-copy="@Model.AbsoluteUrl">Sao chép link</button>
+        </div>
+    </div>
+</article>
+
+@if (!string.IsNullOrWhiteSpace(p.Description))
+{
+    <section class="container block">
+        <h2 class="sub-title">Mô tả</h2>
+        <div class="content">@Html.Raw(S.Tokens(p.Description))</div>
+    </section>
+}
+
+@if (Model.Related.Count > 0)
+{
+    <section class="container block">
+        <div class="block-head"><h2>Mẫu hoa tương tự</h2>@if (Model.Style != null) {<a href="@Urls.Category(Model.Style)">Xem thêm @Model.Style.Name.ToLowerInvariant() ›</a>}</div>
+        <partial name="_ProductGrid" model="Model.Related" />
+    </section>
+}

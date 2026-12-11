@@ -1,0 +1,16 @@
+@model PagerInfo
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="Phân trang">
+        @if (Model.Page > 1) { <a href="@Model.Url(Model.Page - 1)" rel="prev">‹ Trước</a> }
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            if (i == 1 || i == Model.TotalPages || Math.Abs(i - Model.Page) <= 2)
+            {
+                if (i == Model.Page) { <span class="current">@i</span> } else { <a href="@Model.Url(i)">@i</a> }
+            }
+            else if (Math.Abs(i - Model.Page) == 3) { <span class="dots">…</span> }
+        }
+        @if (Model.Page < Model.TotalPages) { <a href="@Model.Url(Model.Page + 1)" rel="next">Sau ›</a> }
+    </nav>
+}

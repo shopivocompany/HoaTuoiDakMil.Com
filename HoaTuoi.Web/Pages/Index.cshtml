@@ -1,0 +1,84 @@
+@page "/"
+@model IndexModel
+@{
+    var S = Model.Site.S;
+}
+@if (Model.Slides.Count > 0)
+{
+    <section class="hero">
+        <div class="slider" data-slider>
+            @for (int i = 0; i < Model.Slides.Count; i++)
+            {
+                var s = Model.Slides[i];
+                <figure class="slide @(i == 0 ? "active" : "")">
+                    @if (!string.IsNullOrEmpty(s.LinkUrl))
+                    {
+                        <a href="@s.LinkUrl"><img src="@s.ImagePath" alt="@s.Title" loading="@(i == 0 ? "eager" : "lazy")" /></a>
+                    }
+                    else
+                    {
+                        <img src="@s.ImagePath" alt="@s.Title" loading="@(i == 0 ? "eager" : "lazy")" />
+                    }
+                </figure>
+            }
+            @if (Model.Slides.Count > 1)
+            {
+                <button class="sl-prev" type="button" aria-label="Ảnh trước">‹</button>
+                <button class="sl-next" type="button" aria-label="Ảnh sau">›</button>
+                <div class="sl-dots">@for (int i = 0; i < Model.Slides.Count; i++) { <button type="button" aria-label="Ảnh @(i + 1)" class="@(i == 0 ? "active" : "")"></button> }</div>
+            }
+        </div>
+    </section>
+}
+
+<section class="container intro">
+    <h1>@S.Tokens(Model.Home?.Title)</h1>
+    <div class="content intro-text">@Html.Raw(S.Tokens(Model.Home?.Content))</div>
+    <div class="intro-cta">
+        <a class="btn btn-zalo" href="https://zalo.me/@Model.Site.ZaloDefault" target="_blank" rel="noopener">Tư vấn qua Zalo</a>
+        <a class="btn btn-outline" href="tel:@Model.Site.HotlineDigits">Gọi @S.Get(SettingKeys.Hotline)</a>
+    </div>
+</section>
+
+<section class="container block">
+    <div class="block-head"><h2>Chọn hoa theo kiểu dáng</h2><a href="/kieu-dang">Xem tất cả ›</a></div>
+    <ul class="cat-grid">
+        @foreach (var c in Model.Styles)
+        {
+            <li><a href="@Urls.Category(c)"><img src="@SiteService.ImageOr(c.ImagePath)" alt="@c.Name" loading="lazy" width="300" height="300" /><span>@c.Name</span></a></li>
+        }
+    </ul>
+</section>
+
+@if (Model.Featured.Count > 0)
+{
+    <section class="container block">
+        <div class="block-head"><h2>Mẫu hoa nổi bật</h2><a href="/san-pham">Xem tất cả ›</a></div>
+        <partial name="_ProductGrid" model="Model.Featured" view-data='new ViewDataDictionary(ViewData) { ["Eager"] = true }' />
+    </section>
+}
+
+<section class="container block">
+    <div class="block-head"><h2>Mẫu hoa mới</h2><a href="/san-pham">Xem tất cả ›</a></div>
+    <partial name="_ProductGrid" model="Model.Latest" />
+</section>
+
+<section class="container block">
+    <div class="block-head"><h2>Hoa theo màu sắc</h2><a href="/mau-sac">Xem tất cả ›</a></div>
+    <ul class="color-chips">
+        @foreach (var c in Model.Colors) { <li><a href="@Urls.Category(c)"><img src="@SiteService.ImageOr(c.ImagePath)" alt="@c.Name" loading="lazy" width="48" height="48" />@c.Name</a></li> }
+    </ul>
+</section>
+
+@if (Model.Meanings.Count > 0)
+{
+    <section class="container block">
+        <div class="block-head"><h2>Ý nghĩa các loài hoa</h2><a href="/y-nghia">Xem tất cả ›</a></div>
+        <ul class="post-grid">
+            @foreach (var p in Model.Meanings)
+            {
+                <li><a href="@Urls.Post(p)"><img src="@SiteService.ImageOr(p.ImagePath)" alt="@p.Title" loading="lazy" /><span>@p.Title</span></a></li>
+            }
+        </ul>
+    </section>
+}

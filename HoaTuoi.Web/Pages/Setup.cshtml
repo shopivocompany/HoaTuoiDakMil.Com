@@ -1,0 +1,69 @@
+@page "/cai-dat"
+@model SetupModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Cài đặt website</title>
+    <style>
+        body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f6f0;margin:0;color:#1f2a1a}
+        .box{max-width:560px;margin:40px auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+        h1{margin:0 0 6px;font-size:22px;color:#4d8a1f}p{line-height:1.55}
+        label{display:block;font-weight:600;margin:14px 0 4px;font-size:14px}
+        input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfd8c6;border-radius:8px;font-size:15px}
+        small{color:#667;display:block;margin-top:3px}
+        button{margin-top:20px;width:100%;padding:12px;border:0;border-radius:8px;background:#4d8a1f;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+        .err{background:#fdecec;color:#a61b1b;padding:10px 12px;border-radius:8px;margin-top:12px;white-space:pre-wrap}
+        .ok{background:#eaf6e2;color:#2f6b10;padding:12px;border-radius:8px}
+        code{background:#f1f1f1;padding:1px 5px;border-radius:4px}
+    </style>
+</head>
+<body>
+<div class="box">
+    @if (Model.Done)
+    {
+        <h1>Đã cài đặt xong</h1>
+        <div class="ok">Web đang khởi động lại, tự tạo bảng và nạp dữ liệu (khoảng 10-30 giây).</div>
+        <p>Sau đó vào <a href="/admin/">/admin/</a>, đăng nhập <code>superadmin</code> với mật khẩu bạn vừa đặt.</p>
+        <script>setTimeout(function(){location.href='/'},15000)</script>
+    }
+    else if (Model.Locked)
+    {
+        <h1>Website đã được cài đặt</h1>
+        @if (SetupService.StartupError != null)
+        {
+            <p>Nhưng chưa kết nối được CSDL khi khởi động:</p>
+            <div class="err">@SetupService.StartupError</div>
+            <p>Kiểm tra CSDL trên hosting, hoặc xóa tệp <code>appsettings.Local.json</code> trong thư mục web để cài đặt lại.</p>
+        }
+        else { <p><a href="/">Về trang chủ</a></p> }
+    }
+    else
+    {
+        <h1>Cài đặt website lần đầu</h1>
+        <p>Tạo 1 CSDL <b>MS SQL Server</b> rỗng trên Plesk (Databases → Add Database, loại MSSQL), rồi nhập thông tin bên dưới. Web sẽ tự tạo bảng và chuyển toàn bộ dữ liệu web cũ sang.</p>
+        <form method="post">
+            <label>Máy chủ SQL (Database server)</label>
+            <input name="Server" value="@Model.Server" required placeholder="vd: localhost hoặc 127.0.0.1,1433" />
+            <small>Plesk hiển thị ở mục Databases → Connection Info.</small>
+            <label>Tên CSDL</label>
+            <input name="Database" value="@Model.Database" required />
+            <label>Tài khoản CSDL</label>
+            <input name="DbUser" value="@Model.DbUser" required autocomplete="off" />
+            <label>Mật khẩu CSDL</label>
+            <input name="Password" type="password" required autocomplete="new-password" />
+            <label>Mật khẩu cho tài khoản quản trị <code>superadmin</code></label>
+            <input name="AdminPassword" type="password" required minlength="8" autocomplete="new-password" />
+            <small>Tối thiểu 8 ký tự. Dùng để đăng nhập /admin/.</small>
+            @if (Model.Error != null) { <div class="err">@Model.Error</div> }
+            <button type="submit">Kiểm tra kết nối &amp; cài đặt</button>
+        </form>
+    }
+</div>
+</body>
+</html>

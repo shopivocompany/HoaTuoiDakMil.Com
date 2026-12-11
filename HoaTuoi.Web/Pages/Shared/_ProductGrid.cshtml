@@ -1,0 +1,23 @@
+@model IEnumerable<Product>
+@inject SiteService Site
+@{ bool eager = ViewData["Eager"] as bool? ?? false; int i = 0; }
+<ul class="product-grid">
+    @foreach (var p in Model)
+    {
+        string url = Urls.Product(p);
+        <li class="pcard">
+            <a href="@url" class="pcard-img">
+                <img src="@SiteService.ImageOr(p.ImagePath)" alt="@p.Name" width="400" height="600" loading="@(eager && i < 4 ? "eager" : "lazy")" decoding="async" />
+                @if (p.IsFeatured) { <span class="badge">Nổi bật</span> }
+            </a>
+            <div class="pcard-body">
+                <h3><a href="@url">@p.Name</a></h3>
+                <div class="pcard-meta">
+                    <span class="code">MS: @p.ProductId</span>
+                    <span class="price @(p.Price == null || !Site.S.GetBool(SettingKeys.ShowPrice) ? "contact" : "")">@Site.Price(p)</span>
+                </div>
+            </div>
+        </li>
+        i++;
+    }
+</ul>

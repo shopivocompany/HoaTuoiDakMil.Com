@@ -1,0 +1,228 @@
+@inject SiteService Site
+@{
+    var S = Site.S;
+    var seo = ViewData["Seo"] as SeoInfo ?? new SeoInfo { Title = ViewData["Title"] as string ?? "" };
+    string siteName = S.Get(SettingKeys.SiteName);
+    string fullTitle = seo.TitleIsFull || string.IsNullOrEmpty(seo.Title) ? (string.IsNullOrEmpty(seo.Title) ? siteName : seo.Title) : $"{seo.Title} - {siteName}";
+    string desc = string.IsNullOrEmpty(seo.Description) ? S.Get(SettingKeys.MetaDescription) : seo.Description;
+    string canonical = seo.Canonical ?? Site.Absolute(Context.Request, Context.Request.Path);
+    string ogImage = Site.Absolute(Context.Request, seo.Image ?? S.Get(SettingKeys.OgImage));
+    bool official = Site.IsOfficialHost(Context.Request);
+    bool noindex = seo.NoIndex || !official;
+    var categories = await Site.CategoriesAsync();
+    var pages = await Site.PagesAsync();
+    var contacts = await Site.ContactsAsync();
+    string hotline = S.Get(SettingKeys.Hotline);
+    string menu = seo.MenuKey ?? "";
+    string ga = S.Get(SettingKeys.Ga4Id).Trim();
+    string messenger = Site.MessengerUrl();
+    var floatingZalo = contacts.Where(c => c.ShowInFloating && !string.IsNullOrEmpty(c.ZaloPhone)).ToList();
+    var floatingCall = contacts.Where(c => c.ShowInFloating && !string.IsNullOrEmpty(c.Phone)).ToList();
+    string zaloMain = floatingZalo.FirstOrDefault()?.ZaloPhone ?? Site.ZaloDefault;
+    // Thông tin cửa hàng dạng schema.org (Google hiểu đây là cửa hàng hoa tại địa phương)
+    var business = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org", ["@type"] = "Florist", ["@id"] = Site.BaseUrl(Context.Request) + "/#shop",
+        ["name"] = S.Get(SettingKeys.ShopName), ["alternateName"] = siteName, ["url"] = Site.BaseUrl(Context.Request),
+        ["image"] = Site.Absolute(Context.Request, S.Get(SettingKeys.Logo)), ["telephone"] = hotline,
+        ["email"] = S.Get(SettingKeys.Email).Length > 0 ? S.Get(SettingKeys.Email) : null,
+        ["address"] = new Dictionary<string, object> { ["@type"] = "PostalAddress", ["streetAddress"] = S.Get(SettingKeys.Address), ["addressCountry"] = "VN" },
+        ["sameAs"] = new[] { S.Get(SettingKeys.FacebookUrl), S.Get(SettingKeys.YoutubeUrl), S.Get(SettingKeys.TiktokUrl) }.Where(x => x.Length > 0).ToArray()
+    };
+    if (double.TryParse(S.Get(SettingKeys.GeoLat), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var lat) &&
+        double.TryParse(S.Get(SettingKeys.GeoLng), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var lng))
+        business["geo"] = new Dictionary<string, object> { ["@type"] = "GeoCoordinates", ["latitude"] = lat, ["longitude"] = lng };
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@fullTitle</title>
+    <meta name="description" content="@desc" />
+    @if (!string.IsNullOrEmpty(S.Get(SettingKeys.MetaKeywords)) && menu == "home") { <meta name="keywords" content="@S.Get(SettingKeys.MetaKeywords)" /> }
+    @if (noindex) { <meta name="robots" content="noindex, nofollow" /> } else { <meta name="robots" content="index, follow, max-image-preview:large" /> }
+    <link rel="canonical" href="@canonical" />
+    @if (seo.PrevUrl != null) { <link rel="prev" href="@seo.PrevUrl" /> }
+    @if (seo.NextUrl != null) { <link rel="next" href="@seo.NextUrl" /> }
+    <link rel="icon" href="@S.Get(SettingKeys.Favicon)" />
+    <meta property="og:site_name" content="@siteName" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:type" content="@seo.OgType" />
+    <meta property="og:title" content="@fullTitle" />
+    <meta property="og:description" content="@desc" />
+    <meta property="og:url" content="@canonical" />
+    <meta property="og:image" content="@ogImage" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="geo.region" content="VN" />
+    <meta name="geo.placename" content="@S.Get(SettingKeys.Address)" />
+    @if (S.Get(SettingKeys.GoogleVerify).Length > 0) { <meta name="google-site-verification" content="@S.Get(SettingKeys.GoogleVerify)" /> }
+    @if (S.Get(SettingKeys.BingVerify).Length > 0) { <meta name="msvalidate.01" content="@S.Get(SettingKeys.BingVerify)" /> }
+    <style>:root{--primary:@S.Get(SettingKeys.PrimaryColor);--accent:@S.Get(SettingKeys.AccentColor);}</style>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script type="application/ld+json">@Html.Raw(SitePageModel.Json(business))</script>
+    @foreach (var ld in seo.JsonLd) { <script type="application/ld+json">@Html.Raw(SitePageModel.Json(ld))</script> }
+    @if (seo.Breadcrumbs.Count > 0)
+    {
+        var items = new List<object> { new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = 1, ["name"] = "Trang chủ", ["item"] = Site.BaseUrl(Context.Request) + "/" } };
+        int pos = 2;
+        foreach (var b in seo.Breadcrumbs) { var d = new Dictionary<string, object> { ["@type"] = "ListItem", ["position"] = pos++, ["name"] = b.Name }; if (b.Url != null) d["item"] = Site.Absolute(Context.Request, b.Url); items.Add(d); }
+        <script type="application/ld+json">@Html.Raw(SitePageModel.Json(new Dictionary<string, object> { ["@context"] = "https://schema.org", ["@type"] = "BreadcrumbList", ["itemListElement"] = items }))</script>
+    }
+    @if (ga.Length > 0 && official)
+    {
+        <script async src="https://www.googletagmanager.com/gtag/js?id=@ga"></script>
+        <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','@ga');</script>
+    }
+    @Html.Raw(S.Get(SettingKeys.CustomHead))
+</head>
+<body>
+    <header class="site-header">
+        <div class="topbar">
+            <div class="container topbar-in">
+                <span class="tb-addr">@S.Get(SettingKeys.Address)</span>
+                <span class="tb-right">
+                    @if (S.Get(SettingKeys.WorkingHours).Length > 0) { <span>@S.Get(SettingKeys.WorkingHours)</span> }
+                    @if (S.Get(SettingKeys.FacebookUrl).Length > 0) { <a href="@S.Get(SettingKeys.FacebookUrl)" target="_blank" rel="noopener">Fanpage</a> }
+                </span>
+            </div>
+        </div>
+        <div class="container head-main">
+            <a class="logo" href="/" title="@siteName">
+                <img src="@S.Get(SettingKeys.Logo)" alt="@siteName" width="64" height="64" />
+                <span class="logo-text"><strong>@siteName</strong><small>@S.Get(SettingKeys.Slogan)</small></span>
+            </a>
+            <form class="search" action="/tim-kiem" method="get" role="search">
+                <input type="search" name="q" placeholder="Tìm mẫu hoa, mã sản phẩm…" aria-label="Tìm kiếm" value="@Context.Request.Query["q"]" />
+                <button type="submit" aria-label="Tìm">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </button>
+            </form>
+            <a class="hotline" href="tel:@Site.HotlineDigits">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                <span><small>Hotline đặt hoa</small><strong>@hotline</strong></span>
+            </a>
+            <button class="menu-btn" type="button" aria-label="Mở menu" data-toggle-menu>
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <nav class="nav" id="nav">
+            <div class="container nav-in">
+                <a href="/" class="@(menu == "home" ? "active" : "")">Trang chủ</a>
+                @foreach (var p in pages.Where(p => p.ShowInMenu && p.Slug == "gioi-thieu")) { <a href="/@p.Slug" class="@(menu == p.Slug ? "active" : "")">@S.Tokens(p.Title)</a> }
+                <div class="dropdown">
+                    <a href="/kieu-dang" class="@(menu == "kieu-dang" ? "active" : "")">Kiểu dáng</a>
+                    <div class="dropdown-menu">
+                        @foreach (var c in categories.Where(c => c.Type == CategoryTypes.Style)) { <a href="@Urls.Category(c)">@c.Name</a> }
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <a href="/mau-sac" class="@(menu == "mau-sac" ? "active" : "")">Màu sắc</a>
+                    <div class="dropdown-menu">
+                        @foreach (var c in categories.Where(c => c.Type == CategoryTypes.Color)) { <a href="@Urls.Category(c)">@c.Name</a> }
+                    </div>
+                </div>
+                <a href="/san-pham" class="@(menu == "san-pham" ? "active" : "")">Mẫu hoa</a>
+                <a href="/y-nghia" class="@(menu == "y-nghia" ? "active" : "")">Ý nghĩa hoa</a>
+                <a href="/bai-viet" class="@(menu == "bai-viet" ? "active" : "")">Bài viết</a>
+                @foreach (var p in pages.Where(p => p.ShowInMenu && p.Slug != "gioi-thieu")) { <a href="/@p.Slug" class="@(menu == p.Slug ? "active" : "")">@S.Tokens(p.Title)</a> }
+            </div>
+        </nav>
+    </header>
+
+    @if (seo.Breadcrumbs.Count > 0)
+    {
+        <nav class="container breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Trang chủ</a>
+            @foreach (var b in seo.Breadcrumbs)
+            {
+                <span>›</span>
+                if (b.Url != null) { <a href="@b.Url">@b.Name</a> } else { <span class="current">@b.Name</span> }
+            }
+        </nav>
+    }
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="f-col f-about">
+                @Html.Raw(S.Tokens(S.Get(SettingKeys.FooterHtml)))
+            </div>
+            <div class="f-col">
+                <h3>Danh mục hoa</h3>
+                <ul>
+                    @foreach (var c in categories.Where(c => c.Type == CategoryTypes.Style)) { <li><a href="@Urls.Category(c)">@c.Name</a></li> }
+                </ul>
+            </div>
+            <div class="f-col">
+                <h3>Thông tin</h3>
+                <ul>
+                    @foreach (var p in pages.Where(p => p.ShowInFooter)) { <li><a href="/@p.Slug">@S.Tokens(p.Title)</a></li> }
+                    <li><a href="/y-nghia">Ý nghĩa các loài hoa</a></li>
+                    <li><a href="/bai-viet">Bài viết</a></li>
+                </ul>
+                @if (contacts.Count > 0)
+                {
+                    <h3>Hỗ trợ đặt hoa</h3>
+                    <ul class="f-contacts">
+                        @foreach (var c in contacts)
+                        {
+                            <li>
+                                <strong>@c.Name</strong>@(string.IsNullOrEmpty(c.Title) ? "" : " - " + c.Title)<br />
+                                @if (!string.IsNullOrEmpty(c.Phone)) { <a href="tel:@c.Phone">@c.Phone</a> }
+                                @if (!string.IsNullOrEmpty(c.ZaloPhone)) { <a href="https://zalo.me/@c.ZaloPhone" target="_blank" rel="noopener" class="zalo-link">Zalo</a> }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+            @if (S.GetBool(SettingKeys.FacebookEmbed) && S.Get(SettingKeys.FacebookUrl).Length > 0)
+            {
+                <div class="f-col">
+                    <h3>Fanpage</h3>
+                    <div class="fb-embed" data-fb-page="@S.Get(SettingKeys.FacebookUrl)">
+                        <a href="@S.Get(SettingKeys.FacebookUrl)" target="_blank" rel="noopener">Xem Fanpage @siteName trên Facebook</a>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="copyright">@Html.Raw(S.Tokens(S.Get(SettingKeys.Copyright)))</div>
+    </footer>
+
+    @if (S.GetBool(SettingKeys.FloatingButtons))
+    {
+        <div class="float-contact" aria-label="Liên hệ nhanh">
+            @if (zaloMain.Length > 0)
+            {
+                <a class="fc fc-zalo" href="https://zalo.me/@zaloMain" target="_blank" rel="noopener" title="Chat Zalo" data-track="zalo">
+                    <span class="fc-ic">Zalo</span><span class="fc-label">Chat Zalo</span>
+                </a>
+            }
+            @if (messenger.Length > 0)
+            {
+                <a class="fc fc-mess" href="@messenger" target="_blank" rel="noopener" title="Nhắn Messenger" data-track="messenger">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.4 2 2 6.1 2 11.7c0 2.9 1.2 5.5 3.2 7.2V22l3-1.7c.9.3 1.8.4 2.8.4 5.6 0 10-4.1 10-9.7S17.6 2 12 2zm1 13-2.6-2.8L5.5 15l5.4-5.7 2.6 2.8 4.9-2.8z"/></svg>
+                    <span class="fc-label">Messenger</span>
+                </a>
+            }
+            <a class="fc fc-call" href="tel:@Site.HotlineDigits" title="Gọi @hotline" data-track="call">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                <span class="fc-label">@hotline</span>
+            </a>
+        </div>
+    }
+    @if (floatingZalo.Count > 1)
+    {
+        <template id="zalo-list">
+            @foreach (var c in floatingZalo) { <a href="https://zalo.me/@c.ZaloPhone" target="_blank" rel="noopener"><strong>@c.Name</strong><small>@c.Title</small></a> }
+        </template>
+    }
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    @Html.Raw(S.Get(SettingKeys.CustomBody))
+</body>
+</html>

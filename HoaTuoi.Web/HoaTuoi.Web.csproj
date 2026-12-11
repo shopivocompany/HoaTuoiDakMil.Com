@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>HoaTuoi.Web</RootNamespace>
+    <Version>1.0.0</Version>
+    <!-- Dữ liệu sinh ra lúc chạy (ảnh tải lên, nhật ký, khóa): KHÔNG đưa vào bản build,
+         nhờ vậy giải nén bản mới đè lên hosting không xóa ảnh đã tải lên. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);upload/**;logs/**;keys/**;seed/**</DefaultItemExcludes>
+    <!-- Trang công khai Razor biên dịch sẵn khi build -->
+    <RazorCompileOnBuild>true</RazorCompileOnBuild>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Chỉ giữ ngôn ngữ cần dùng của thư viện, bỏ bớt cho bản build gọn -->
+    <SatelliteResourceLanguages>vi;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Cấu hình riêng của máy đang chạy (chuỗi kết nối, khóa bí mật): không bao giờ đưa vào bản build -->
+  <ItemGroup>
+    <Content Update="appsettings.Local.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
+    <!-- Ghim bản vá bảo mật (gói phụ thuộc của SqlClient) -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

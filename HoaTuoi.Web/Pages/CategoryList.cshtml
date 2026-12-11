@@ -1,0 +1,19 @@
+@page "/{zone:regex(^(kieu-dang|mau-sac)$)}"
+@model CategoryListModel
+<section class="container">
+    <h1 class="page-title">@Model.Seo.Title</h1>
+    <ul class="cat-grid cat-grid-lg">
+        @foreach (var c in Model.Items)
+        {
+            <li>
+                <a href="@Urls.Category(c)">
+                    <img src="@SiteService.ImageOr(c.ImagePath)" alt="@c.Name" loading="lazy" width="300" height="300" />
+                    <span>@c.Name <small>@Model.Counts.GetValueOrDefault(c.CategoryId) mẫu</small></span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>
+
+@functions {
+}

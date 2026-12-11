@@ -1,0 +1,45 @@
+@page "/{slug:regex(^[a-z0-9-]+$)}"
+@model StaticPageModel
+@{
+    var S = Model.Site.S;
+}
+<section class="container page">
+    <h1 class="page-title">@S.Tokens(Model.Item.Title)</h1>
+    @if (Model.IsContact)
+    {
+        <div class="contact-grid">
+            <div class="contact-card">
+                <h2>@S.Get(SettingKeys.ShopName)</h2>
+                <p><strong>Địa chỉ:</strong> @S.Get(SettingKeys.Address)</p>
+                <p><strong>Hotline:</strong> <a href="tel:@Model.Site.HotlineDigits">@S.Get(SettingKeys.Hotline)</a></p>
+                @if (S.Get(SettingKeys.Email).Length > 0) { <p><strong>Email:</strong> <a href="mailto:@S.Get(SettingKeys.Email)">@S.Get(SettingKeys.Email)</a></p> }
+                @if (S.Get(SettingKeys.WorkingHours).Length > 0) { <p><strong>Giờ mở cửa:</strong> @S.Get(SettingKeys.WorkingHours)</p> }
+                @if (S.Get(SettingKeys.FacebookUrl).Length > 0) { <p><strong>Fanpage:</strong> <a href="@S.Get(SettingKeys.FacebookUrl)" target="_blank" rel="noopener">@S.Get(SettingKeys.FacebookUrl).Replace("https://", "").Replace("www.", "").TrimEnd('/')</a></p> }
+                @if (Model.Contacts.Count > 0)
+                {
+                    <h3>Người hỗ trợ</h3>
+                    <ul class="support-list">
+                        @foreach (var c in Model.Contacts)
+                        {
+                            <li>
+                                <div><strong>@c.Name</strong>@if (!string.IsNullOrEmpty(c.Title)) {<small>@c.Title</small>}</div>
+                                <div class="support-actions">
+                                    @if (!string.IsNullOrEmpty(c.ZaloPhone)) { <a class="btn btn-zalo btn-sm" href="https://zalo.me/@c.ZaloPhone" target="_blank" rel="noopener">Zalo</a> }
+                                    @if (!string.IsNullOrEmpty(c.Phone)) { <a class="btn btn-call btn-sm" href="tel:@c.Phone">@c.Phone</a> }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+            @if (S.Get(SettingKeys.MapEmbedUrl).Length > 0)
+            {
+                <div class="map">
+                    <iframe src="@S.Get(SettingKeys.MapEmbedUrl)" title="Bản đồ đường đến cửa hàng" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                    @if (S.Get(SettingKeys.MapLink).Length > 0) { <a class="btn btn-outline" href="@S.Get(SettingKeys.MapLink)" target="_blank" rel="noopener">Mở bản đồ chỉ đường</a> }
+                </div>
+            }
+        </div>
+    }
+    <div class="content">@Html.Raw(S.Tokens(Model.Item.Content))</div>
+</section>

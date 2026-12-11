@@ -1,0 +1,57 @@
+@page "/{zone:regex(^(y-nghia|bai-viet)$)}/{slug?}"
+@model PostsModel
+@{
+    var S = Model.Site.S;
+}
+@if (Model.Item == null)
+{
+    <section class="container">
+        <h1 class="page-title">@Model.ListTitle</h1>
+        <ul class="post-grid post-grid-lg">
+            @foreach (var p in Model.Items)
+            {
+                <li>
+                    <a href="@Urls.Post(p)">
+                        <img src="@SiteService.ImageOr(p.ImagePath)" alt="@p.Title" loading="lazy" />
+                        <span>@p.Title</span>
+                        @if (!string.IsNullOrWhiteSpace(p.Summary)) { <small>@HtmlText.Plain(p.Summary, 110)</small> }
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+else
+{
+    var p = Model.Item;
+    <div class="container post-layout">
+        <article class="post">
+            <h1>@p.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(p.Summary)) { <p class="post-summary">@p.Summary</p> }
+            @if (!string.IsNullOrEmpty(p.ImagePath)) { <img class="post-cover" src="@p.ImagePath" alt="@p.Title" /> }
+            <div class="content">@Html.Raw(S.Tokens(p.Content))</div>
+            <div class="share">
+                <span>Chia sẻ:</span>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(Model.Seo.Canonical ?? "")" target="_blank" rel="noopener" class="sh-fb">Facebook</a>
+                <button type="button" class="sh-native" data-share data-title="@p.Title" data-url="@Model.Seo.Canonical">Zalo / khác</button>
+                <button type="button" class="sh-copy" data-copy="@Model.Seo.Canonical">Sao chép link</button>
+            </div>
+        </article>
+        <aside class="post-aside">
+            @if (Model.Others.Count > 0)
+            {
+                <h2>Xem thêm</h2>
+                <ul class="aside-list">
+                    @foreach (var o in Model.Others) { <li><a href="@Urls.Post(o)"><img src="@SiteService.ImageOr(o.ImagePath)" alt="" loading="lazy" width="64" height="64" /><span>@o.Title</span></a></li> }
+                </ul>
+            }
+        </aside>
+    </div>
+    @if (Model.Suggest.Count > 0)
+    {
+        <section class="container block">
+            <div class="block-head"><h2>Mẫu hoa được yêu thích</h2><a href="/san-pham">Xem tất cả ›</a></div>
+            <partial name="_ProductGrid" model="Model.Suggest" />
+        </section>
+    }
+}

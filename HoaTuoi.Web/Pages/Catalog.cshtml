@@ -1,0 +1,51 @@
+@page "/san-pham"
+@model CatalogModel
+@{
+    var S = Model.Site.S;
+}
+<section class="container listing">
+    <aside class="filters" id="filters">
+        <div class="filter-box">
+            <h2>Kiểu dáng</h2>
+            <ul>
+                <li><a href="@Model.FilterUrl(null, Model.ColorSlug, Model.Sort == "" ? null : Model.Sort)" class="@(Model.StyleSlug == null ? "on" : "")">Tất cả</a></li>
+                @foreach (var c in Model.Styles) { <li><a href="@Model.FilterUrl(c.Slug, Model.ColorSlug, Model.Sort == "" ? null : Model.Sort)" class="@(Model.StyleSlug == c.Slug ? "on" : "")">@c.Name</a></li> }
+            </ul>
+        </div>
+        <div class="filter-box">
+            <h2>Màu sắc</h2>
+            <ul class="filter-colors">
+                <li><a href="@Model.FilterUrl(Model.StyleSlug, null, Model.Sort == "" ? null : Model.Sort)" class="@(Model.ColorSlug == null ? "on" : "")">Tất cả</a></li>
+                @foreach (var c in Model.Colors) { <li><a href="@Model.FilterUrl(Model.StyleSlug, c.Slug, Model.Sort == "" ? null : Model.Sort)" class="@(Model.ColorSlug == c.Slug ? "on" : "")">@if (c.ImagePath != null) {<img src="@c.ImagePath" alt="" width="20" height="20" loading="lazy" />}@c.Name</a></li> }
+            </ul>
+        </div>
+    </aside>
+    <div class="listing-main">
+        <div class="listing-head">
+            <h1>@Model.Heading</h1>
+            <div class="listing-tools">
+                <span class="count">@Model.Pager.Total mẫu</span>
+                <button type="button" class="btn-filter" data-toggle-filters>Bộ lọc</button>
+                <select aria-label="Sắp xếp" data-sort>
+                    <option value="@Model.FilterUrl(Model.StyleSlug, Model.ColorSlug, null)" selected="@(Model.Sort == "")">Mặc định</option>
+                    <option value="@Model.FilterUrl(Model.StyleSlug, Model.ColorSlug, "gia-tang")" selected="@(Model.Sort == "gia-tang")">Giá tăng dần</option>
+                    <option value="@Model.FilterUrl(Model.StyleSlug, Model.ColorSlug, "gia-giam")" selected="@(Model.Sort == "gia-giam")">Giá giảm dần</option>
+                    <option value="@Model.FilterUrl(Model.StyleSlug, Model.ColorSlug, "xem-nhieu")" selected="@(Model.Sort == "xem-nhieu")">Xem nhiều</option>
+                </select>
+            </div>
+        </div>
+        @if (Model.Category != null && !string.IsNullOrWhiteSpace(Model.Category.Description) && Model.Pager.Page == 1)
+        {
+            <div class="content cat-desc">@Html.Raw(S.Tokens(Model.Category.Description))</div>
+        }
+        @if (Model.Products.Count == 0)
+        {
+            <p class="empty">Chưa có mẫu hoa phù hợp. Nhắn Zalo để shop cắm theo yêu cầu của bạn nhé!</p>
+        }
+        else
+        {
+            <partial name="_ProductGrid" model="Model.Products" view-data='new ViewDataDictionary(ViewData) { ["Eager"] = true }' />
+        }
+        <partial name="_Pager" model="Model.Pager" />
+    </div>
+</section>

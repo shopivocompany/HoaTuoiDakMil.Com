@@ -1,0 +1,13 @@
+bin/
+obj/
+node_modules/
+dist/
+.vs/
+*.user
+# Cấu hình riêng máy chủ (chuỗi kết nối, khóa bí mật) - KHÔNG đưa lên git
+appsettings.Local.json
+# Dữ liệu sinh ra khi chạy
+HoaTuoi.Web/upload/
+HoaTuoi.Web/seed/
+HoaTuoi.Web/logs/
+HoaTuoi.Web/wwwroot/admin/

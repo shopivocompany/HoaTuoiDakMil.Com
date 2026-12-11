@@ -1,0 +1,19 @@
+@page "/loi/{code:int}"
+@model ErrorModel
+<section class="container error-page">
+    <div class="error-code">@Model.Code</div>
+    <h1>@(Model.Code == 404 ? "Không tìm thấy trang bạn cần" : "Có lỗi xảy ra, bạn thử lại sau ít phút nhé")</h1>
+    <p>Trang có thể đã đổi địa chỉ. Bạn có thể tìm mẫu hoa hoặc xem các mẫu mới nhất bên dưới.</p>
+    <form class="search search-lg" action="/tim-kiem" method="get">
+        <input type="search" name="q" placeholder="Tìm mẫu hoa, mã sản phẩm…" />
+        <button type="submit">Tìm</button>
+    </form>
+    <p><a class="btn" href="/">Về trang chủ</a> <a class="btn btn-outline" href="/san-pham">Xem mẫu hoa</a></p>
+</section>
+@if (Model.Latest.Count > 0)
+{
+    <section class="container block">
+        <div class="block-head"><h2>Mẫu hoa mới</h2></div>
+        <partial name="_ProductGrid" model="Model.Latest" />
+    </section>
+}
